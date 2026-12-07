@@ -1,0 +1,11 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Результаты сборки
+bin/
+obj/
+
+CLAUDE.md
+ЗАЩИТА.md
