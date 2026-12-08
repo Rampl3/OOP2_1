@@ -35,8 +35,6 @@ namespace ShotTracker.Views
         /// <summary>Тренировка, выбранная в списке (или null).</summary>
         private TrainingSession SelectedSession => SessionsList.SelectedItem as TrainingSession;
 
-        // ===================== Игроки =====================
-
         private void AddPlayer_Click(object sender, RoutedEventArgs e)
         {
             var dialog = new PlayerEditWindow(null) { Owner = this };
@@ -107,8 +105,6 @@ namespace ShotTracker.Views
             RefreshSessions();
         }
 
-        // ===================== Тренировки =====================
-
         private void AddSession_Click(object sender, RoutedEventArgs e)
         {
             Player player = SelectedPlayer;
@@ -124,7 +120,6 @@ namespace ShotTracker.Views
                 bool added = RunSafely(() => _data.Sessions.Add(dialog.Result));
                 RefreshSessions();
 
-                // Сразу открываем площадку, чтобы отмечать броски.
                 if (added)
                 {
                     OpenCourt(dialog.Result);
@@ -221,8 +216,6 @@ namespace ShotTracker.Views
             RefreshSessions();
         }
 
-        // ===================== Обновление списков =====================
-
         /// <summary>
         /// Перезаполняет список игроков с учётом строки поиска.
         /// </summary>
@@ -281,8 +274,6 @@ namespace ShotTracker.Views
                 ? "Тренировок пока нет. Нажмите «+ Тренировка», чтобы создать первую."
                 : string.Empty;
         }
-
-        // ===================== Вспомогательные методы =====================
 
         /// <summary>
         /// Выполняет действие и показывает понятное сообщение, если возникла ошибка.

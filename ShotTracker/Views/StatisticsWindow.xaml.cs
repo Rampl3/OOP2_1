@@ -37,7 +37,6 @@ namespace ShotTracker.Views
             HeaderTitleText.Text = $"Статистика: {player.Name}";
             HeaderSubtitleText.Text = $"#{player.Number}  ·  {player.Position.ToRussian()}  ·  тренировок: {_sessions.Count}";
 
-            // В выпадающем списке: «Все тренировки» и каждая тренировка отдельно.
             var options = new List<object> { AllSessionsOption };
             options.AddRange(_sessions.OrderByDescending(session => session.Date));
             PeriodBox.ItemsSource = options;
@@ -69,7 +68,6 @@ namespace ShotTracker.Views
             Dictionary<CourtZone, ShotCounter> zoneStats = ShotStatistics.GetZoneStats(shots);
             DrawHeatMap(zoneStats);
 
-            // Для списка зон превращаем словарь в список анонимных объектов с готовыми строками.
             ZonesList.ItemsSource = zoneStats
                 .Select(pair => new
                 {
@@ -110,7 +108,6 @@ namespace ShotTracker.Views
 
             foreach (KeyValuePair<CourtZone, ShotCounter> pair in zoneStats)
             {
-                // Штрафные на карте не показываем — у них нет своей области на площадке.
                 if (pair.Key == CourtZone.FreeThrow || pair.Value.Attempts == 0)
                 {
                     continue;
@@ -132,7 +129,6 @@ namespace ShotTracker.Views
                     }
                 };
 
-                // Measure считает размер подписи, чтобы поставить её центром в нужную точку.
                 label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
                 Point center = CourtDrawer.ToCanvas(CourtGeometry.GetZoneLabelPoint(pair.Key));
                 Canvas.SetLeft(label, center.X - label.DesiredSize.Width / 2);
@@ -180,7 +176,6 @@ namespace ShotTracker.Views
             double slotWidth = chartWidth / sessions.Count;
             double barWidth = Math.Min(30, slotWidth * 0.6);
 
-            // Линия 50% для ориентира.
             double fiftyY = topPadding + plotHeight * 0.5;
             ProgressCanvas.Children.Add(new Line
             {

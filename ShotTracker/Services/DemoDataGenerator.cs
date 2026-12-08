@@ -43,7 +43,6 @@ namespace ShotTracker.Services
                     Notes = "Демо-тренировка"
                 };
 
-                // С каждой тренировкой игрок бросает чуть лучше — видно прогресс.
                 double progressBonus = 0.02 * i;
 
                 for (int j = 0; j < 40; j++)
@@ -71,24 +70,22 @@ namespace ShotTracker.Services
             double distance;
             if (roll < 0.05)
             {
-                distance = 8.7 + random.NextDouble() * 1.5;   // дальний бросок
+                distance = 8.7 + random.NextDouble() * 1.5;
             }
             else if (roll < threeShare)
             {
-                distance = 6.95 + random.NextDouble() * 1.3;  // трёхочковый
+                distance = 6.95 + random.NextDouble() * 1.3;
             }
             else
             {
-                distance = 0.5 + random.NextDouble() * 5.8;   // двухочковый
+                distance = 0.5 + random.NextDouble() * 5.8;
             }
 
-            // Угол от -85° до +85° относительно направления от кольца к центру поля.
             double angle = (random.NextDouble() * 170 - 85) * Math.PI / 180;
 
             double x = CourtGeometry.BasketX + distance * Math.Sin(angle);
             double y = CourtGeometry.BasketY + distance * Math.Cos(angle);
 
-            // Не выходим за пределы площадки.
             x = Math.Max(0.2, Math.Min(CourtGeometry.Width - 0.2, x));
             y = Math.Max(0.2, Math.Min(CourtGeometry.Length - 0.2, y));
 

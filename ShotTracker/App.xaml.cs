@@ -22,7 +22,6 @@ namespace ShotTracker
             DataService data;
             try
             {
-                // Данные лежат в папке Data рядом с .exe файлом.
                 string dataFolder = Path.Combine(AppContext.BaseDirectory, "Data");
                 data = new DataService(dataFolder);
             }
@@ -37,7 +36,6 @@ namespace ShotTracker
                 return;
             }
 
-            // При первом запуске предлагаем добавить демонстрационные данные.
             if (data.Players.GetAll().Count == 0)
             {
                 MessageBoxResult answer = MessageBox.Show(

@@ -74,14 +74,11 @@ namespace ShotTracker.Views
             canvas.Height = CanvasHeight;
             canvas.Background = OutsideBrush;
 
-            // Паркет и границы площадки.
             AddRectangle(canvas, 0, 0, CourtGeometry.Width, CourtGeometry.Length, FloorBrush);
 
-            // Краска.
             double paintLeft = CourtGeometry.BasketX - CourtGeometry.PaintWidth / 2;
             AddRectangle(canvas, paintLeft, 0, CourtGeometry.PaintWidth, CourtGeometry.FreeThrowLineY, PaintBrush);
 
-            // Круг штрафного броска.
             double radius = CourtGeometry.FreeThrowCircleRadius;
             var circle = new Ellipse
             {
@@ -97,13 +94,11 @@ namespace ShotTracker.Views
 
             DrawThreePointLine(canvas);
 
-            // Щит (1,2 м от лицевой, ширина 1,8 м).
             AddLine(canvas,
                 new CourtPoint(CourtGeometry.BasketX - 0.9, 1.2),
                 new CourtPoint(CourtGeometry.BasketX + 0.9, 1.2),
                 3);
 
-            // Кольцо (диаметр 0,45 м).
             var rim = new Ellipse
             {
                 Width = 0.45 * Scale,
@@ -126,8 +121,6 @@ namespace ShotTracker.Views
         /// <param name="outlineColor">Цвет границ между зонами.</param>
         public static void AddZoneLayer(Canvas canvas, Func<CourtZone, Color> getFill, Color outlineColor)
         {
-            // Если в Windows включено масштабирование (125%, 150%...), строим картинку
-            // в реальных пикселях экрана — иначе она растянется и будет размытой.
             double pixelScale = VisualTreeHelper.GetDpi(canvas).DpiScaleX;
 
             CourtZone[,] zones = GetZoneMap(pixelScale);
@@ -173,7 +166,6 @@ namespace ShotTracker.Views
                 IsHitTestVisible = false
             };
 
-            // Без сглаживания при выводе — границы зон остаются чёткими.
             RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.NearestNeighbor);
 
             Point topLeft = ToCanvas(new CourtPoint(0, 0));
@@ -258,7 +250,6 @@ namespace ShotTracker.Views
             {
                 for (int y = 0; y < height; y++)
                 {
-                    // Берём центр пикселя и переводим его в метры.
                     var point = new CourtPoint((x + 0.5) / pixelsPerMeter, (y + 0.5) / pixelsPerMeter);
                     zones[x, y] = CourtGeometry.GetFieldGoalZone(point);
                 }
@@ -289,8 +280,6 @@ namespace ShotTracker.Views
 
             var figure = new PathFigure { StartPoint = ToCanvas(new CourtPoint(leftX, 0)) };
             figure.Segments.Add(new LineSegment(ToCanvas(new CourtPoint(leftX, endY)), true));
-            // Концы дуги лежат ниже кольца, поэтому дуга меньше половины окружности
-            // (isLargeArc = false). Иначе WPF построит дугу с другим центром.
             figure.Segments.Add(new ArcSegment(
                 ToCanvas(new CourtPoint(rightX, endY)),
                 new Size(arcRadius, arcRadius),
@@ -303,7 +292,6 @@ namespace ShotTracker.Views
             var geometry = new PathGeometry();
             geometry.Figures.Add(figure);
 
-            // Path указан полностью, потому что в .NET есть ещё класс System.IO.Path.
             canvas.Children.Add(new System.Windows.Shapes.Path
             {
                 Data = geometry,

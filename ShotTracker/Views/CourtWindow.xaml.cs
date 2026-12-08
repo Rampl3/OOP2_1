@@ -39,8 +39,6 @@ namespace ShotTracker.Views
             UpdateCounters();
         }
 
-        // ===================== Добавление бросков =====================
-
         private void CourtCanvas_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             AddFieldGoal(e.GetPosition(CourtCanvas), true);
@@ -86,8 +84,6 @@ namespace ShotTracker.Views
             SaveAndRefresh($"Добавлен: {shot.GetDescription()} — {(shot.IsMade ? "попадание" : "промах")}");
         }
 
-        // ===================== Удаление бросков =====================
-
         private void UndoLast_Click(object sender, RoutedEventArgs e)
         {
             Shot removed = _session.RemoveLastShot();
@@ -114,7 +110,6 @@ namespace ShotTracker.Views
 
         private void ShotsList_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            // При выборе броска в списке подсвечиваем его на площадке.
             RedrawCourt();
         }
 
@@ -122,8 +117,6 @@ namespace ShotTracker.Views
         {
             Close();
         }
-
-        // ===================== Сохранение и отрисовка =====================
 
         /// <summary>
         /// Сохраняет тренировку в файл и обновляет экран.
@@ -152,7 +145,6 @@ namespace ShotTracker.Views
         {
             CourtDrawer.DrawCourt(CourtCanvas);
 
-            // Тонкие границы зон без заливки — чтобы было видно, где какая зона.
             CourtDrawer.AddZoneLayer(CourtCanvas, zone => Colors.Transparent, Color.FromArgb(60, 36, 48, 66));
 
             Shot selected = ShotsList.SelectedItem as Shot;

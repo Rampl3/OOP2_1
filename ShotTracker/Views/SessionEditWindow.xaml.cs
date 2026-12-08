@@ -52,8 +52,6 @@ namespace ShotTracker.Views
                 return;
             }
 
-            // Сначала создаём временный объект и проверяем его,
-            // и только потом переносим данные в существующую тренировку.
             var edited = new TrainingSession
             {
                 PlayerId = _playerId,

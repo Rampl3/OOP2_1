@@ -71,7 +71,6 @@ namespace ShotTracker.Services
 
             foreach (Shot shot in shots)
             {
-                // Структура копируется по значению: берём копию, меняем и кладём обратно.
                 ShotCounter counter = result[shot.Zone];
                 counter.Register(shot.IsMade);
                 result[shot.Zone] = counter;

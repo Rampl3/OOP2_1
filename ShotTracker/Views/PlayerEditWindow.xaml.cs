@@ -22,7 +22,6 @@ namespace ShotTracker.Views
             InitializeComponent();
             _existing = existing;
 
-            // Заполняем выпадающий список позиций: значение из enum + русское название.
             PositionBox.ItemsSource = Enum.GetValues(typeof(PlayerPosition))
                 .Cast<PlayerPosition>()
                 .Select(position => new { Value = position, Text = position.ToRussian() })
@@ -80,8 +79,6 @@ namespace ShotTracker.Views
 
             try
             {
-                // Конструктор Player проверяет все значения и бросает ArgumentException,
-                // если что-то не так. Существующий игрок меняется только после успешной проверки.
                 var edited = new Player(NameBox.Text, number, (PlayerPosition)PositionBox.SelectedValue, height, weight);
 
                 if (_existing != null)
