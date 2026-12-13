@@ -8,6 +8,7 @@
         <!-- ===================== Цвета ===================== -->
         <SolidColorBrush x:Key="AccentBrush" Color="#FF7A1A" />
         <SolidColorBrush x:Key="AccentSoftBrush" Color="#FFF1E6" />
+        <SolidColorBrush x:Key="SecondPlayerBrush" Color="#3B82F6" />
         <SolidColorBrush x:Key="SidebarBrush" Color="#18202B" />
         <SolidColorBrush x:Key="SidebarItemHoverBrush" Color="#232D3A" />
         <SolidColorBrush x:Key="SidebarItemSelectedBrush" Color="#33FF7A1A" />

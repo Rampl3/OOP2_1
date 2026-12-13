@@ -93,6 +93,8 @@
             <DockPanel Margin="0,0,0,16">
                 <Button DockPanel.Dock="Right" Content="Статистика игрока" Click="Statistics_Click"
                         Style="{StaticResource SecondaryButton}" VerticalAlignment="Center" Margin="0" />
+                <Button DockPanel.Dock="Right" Content="Сравнить игроков" Click="Compare_Click"
+                        Style="{StaticResource GhostButton}" VerticalAlignment="Center" Margin="0,0,8,0" />
                 <StackPanel>
                     <TextBlock x:Name="PlayerNameText" FontSize="26" FontWeight="Bold"
                                Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis" />

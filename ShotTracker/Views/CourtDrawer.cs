@@ -202,6 +202,55 @@ namespace ShotTracker.Views
         }
 
         /// <summary>
+        /// Рисует карту разницы двух игроков: зона красится в цвет того, кто в ней лучше
+        /// (оранжевый — первый, синий — второй, серый — примерно одинаково,
+        /// почти прозрачный — мало данных). В зоне пишется разница: «+17», «−8» или «—».
+        /// </summary>
+        /// <param name="canvas">Холст для рисования.</param>
+        /// <param name="zones">Сравнение по зонам (из PlayerComparison.Zones).</param>
+        public static void DrawZoneDifferenceMap(Canvas canvas, IEnumerable<ZoneComparison> zones)
+        {
+            var byZone = new Dictionary<CourtZone, ZoneComparison>();
+            foreach (ZoneComparison zone in zones)
+            {
+                byZone[zone.Zone] = zone;
+            }
+
+            DrawCourt(canvas);
+            AddZoneLayer(
+                canvas,
+                zone => GetDifferenceColor(byZone[zone]),
+                Color.FromArgb(150, 36, 48, 66));
+
+            foreach (ZoneComparison zone in byZone.Values)
+            {
+                bool hasShots = zone.First.Attempts > 0 || zone.Second.Attempts > 0;
+                if (zone.Zone == CourtZone.FreeThrow || !hasShots)
+                {
+                    continue;
+                }
+
+                AddZoneLabel(canvas, zone.Zone, zone.DifferenceText);
+            }
+        }
+
+        /// <summary>
+        /// Включает сглаживание слоя зон. Нужно, когда площадка показывается уменьшенной
+        /// (внутри Viewbox): без сглаживания тонкие границы зон после уменьшения рвутся на точки.
+        /// </summary>
+        /// <param name="canvas">Холст с уже нарисованным слоем зон.</param>
+        public static void UseSmoothScaling(Canvas canvas)
+        {
+            foreach (UIElement child in canvas.Children)
+            {
+                if (child is Image image)
+                {
+                    RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
+                }
+            }
+        }
+
+        /// <summary>
         /// Добавляет подпись (белую плашку с текстом) в центр зоны.
         /// </summary>
         /// <param name="canvas">Холст с площадкой.</param>
@@ -329,6 +378,28 @@ namespace ShotTracker.Views
             }
 
             return GetHeatColor(counter.Percentage);
+        }
+
+        /// <summary>
+        /// Цвет зоны на карте разницы. Чем больше разница, тем насыщеннее цвет.
+        /// </summary>
+        private static Color GetDifferenceColor(ZoneComparison zone)
+        {
+            if (zone.Difference == null)
+            {
+                return Color.FromArgb(40, 255, 255, 255);
+            }
+
+            double difference = zone.Difference.Value;
+            if (Math.Abs(difference) < PlayerComparison.NoticeableDifference)
+            {
+                return Color.FromArgb(140, 0x9A, 0xA5, 0xB4);
+            }
+
+            byte alpha = (byte)(90 + 110 * Math.Min(Math.Abs(difference), 30) / 30);
+            return difference > 0
+                ? Color.FromArgb(alpha, 0xFF, 0x7A, 0x1A)
+                : Color.FromArgb(alpha, 0x3B, 0x82, 0xF6);
         }
 
         /// <summary>

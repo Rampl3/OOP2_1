@@ -1,3 +1,4 @@
+using System;
 using ShotTracker.Models;
 
 namespace ShotTracker.Services
@@ -43,5 +44,27 @@ namespace ShotTracker.Services
         /// Тип double? (nullable): если сравнивать нельзя, значение null — «разницы нет».
         /// </summary>
         public double? Difference => IsComparable ? First.Percentage - Second.Percentage : (double?)null;
+
+        /// <summary>
+        /// Разница в виде текста: «+17», «−8», «0» или «—», если сравнивать нельзя.
+        /// </summary>
+        public string DifferenceText
+        {
+            get
+            {
+                if (Difference == null)
+                {
+                    return "—";
+                }
+
+                double rounded = Math.Round(Difference.Value);
+                if (rounded > 0)
+                {
+                    return $"+{rounded:F0}";
+                }
+
+                return rounded < 0 ? $"−{-rounded:F0}" : "0";
+            }
+        }
     }
 }

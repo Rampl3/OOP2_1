@@ -206,6 +206,18 @@ namespace ShotTracker.Views
             window.ShowDialog();
         }
 
+        private void Compare_Click(object sender, RoutedEventArgs e)
+        {
+            if (_data.Players.GetAll().Count < 2)
+            {
+                ShowHint("Для сравнения нужно хотя бы два игрока.");
+                return;
+            }
+
+            var window = new ComparisonWindow(_data, SelectedPlayer) { Owner = this };
+            window.ShowDialog();
+        }
+
         /// <summary>
         /// Открывает окно с площадкой для отметки бросков.
         /// </summary>
