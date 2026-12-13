@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -42,6 +43,19 @@ namespace ShotTracker.Services
             return Sessions.GetAll()
                 .Where(session => session.PlayerId == player.Id)
                 .OrderByDescending(session => session.Date)
+                .ToList();
+        }
+
+        /// <summary>
+        /// Возвращает все броски игрока из его тренировок.
+        /// </summary>
+        /// <param name="player">Игрок.</param>
+        /// <param name="since">С какой даты брать тренировки; null — за всё время.</param>
+        public List<Shot> GetShotsOf(Player player, DateTime? since)
+        {
+            return GetSessionsOf(player)
+                .Where(session => since == null || session.Date >= since.Value)
+                .SelectMany(session => session.Shots)
                 .ToList();
         }
 

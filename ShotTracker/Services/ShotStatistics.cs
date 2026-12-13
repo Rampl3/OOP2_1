@@ -58,6 +58,23 @@ namespace ShotTracker.Services
         }
 
         /// <summary>
+        /// Очки за бросок: сколько очков в среднем приносит одна попытка.
+        /// Например, 1,1 очка за бросок — хорошо, 0,8 — слабо.
+        /// </summary>
+        /// <param name="shots">Набор бросков.</param>
+        /// <returns>Сумма набранных очков, делённая на число бросков (0, если бросков нет).</returns>
+        public static double PointsPerShot(IEnumerable<Shot> shots)
+        {
+            List<Shot> list = shots.ToList();
+            if (list.Count == 0)
+            {
+                return 0;
+            }
+
+            return (double)list.Sum(shot => shot.GetScoredPoints()) / list.Count;
+        }
+
+        /// <summary>
         /// Статистика по каждой зоне площадки.
         /// </summary>
         /// <returns>Словарь: зона → счётчик бросков. В словаре есть все зоны, даже пустые.</returns>
