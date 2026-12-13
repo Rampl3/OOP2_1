@@ -6,13 +6,14 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using ShotTracker.Models;
+using ShotTracker.Services;
 
 namespace ShotTracker.Views
 {
     /// <summary>
     /// Рисует баскетбольную площадку и броски на элементе Canvas.
     /// Переводит метры площадки в пиксели экрана и обратно.
-    /// Используется в окне отметки бросков и в окне статистики.
+    /// Используется в окне отметки бросков, в окне статистики и в окне сравнения игроков.
     /// </summary>
     public static class CourtDrawer
     {
@@ -175,6 +176,63 @@ namespace ShotTracker.Views
         }
 
         /// <summary>
+        /// Рисует тепловую карту: площадку, где каждая зона закрашена цветом по проценту попаданий.
+        /// В зонах, где были броски, пишет процент и «попал/бросил».
+        /// Общий метод для окна статистики и окна сравнения игроков.
+        /// </summary>
+        /// <param name="canvas">Холст для рисования.</param>
+        /// <param name="zoneStats">Попытки и попадания по зонам.</param>
+        public static void DrawZoneHeatMap(Canvas canvas, IReadOnlyDictionary<CourtZone, ShotCounter> zoneStats)
+        {
+            DrawCourt(canvas);
+            AddZoneLayer(
+                canvas,
+                zone => GetZoneColor(zoneStats[zone]),
+                Color.FromArgb(150, 36, 48, 66));
+
+            foreach (KeyValuePair<CourtZone, ShotCounter> pair in zoneStats)
+            {
+                if (pair.Key == CourtZone.FreeThrow || pair.Value.Attempts == 0)
+                {
+                    continue;
+                }
+
+                AddZoneLabel(canvas, pair.Key, $"{pair.Value.Percentage:F0}%\n{pair.Value.Made}/{pair.Value.Attempts}");
+            }
+        }
+
+        /// <summary>
+        /// Добавляет подпись (белую плашку с текстом) в центр зоны.
+        /// </summary>
+        /// <param name="canvas">Холст с площадкой.</param>
+        /// <param name="zone">Зона, в которую ставится подпись.</param>
+        /// <param name="text">Текст подписи.</param>
+        public static void AddZoneLabel(Canvas canvas, CourtZone zone, string text)
+        {
+            var label = new Border
+            {
+                Background = new SolidColorBrush(Color.FromArgb(225, 255, 255, 255)),
+                CornerRadius = new CornerRadius(6),
+                Padding = new Thickness(5, 1, 5, 1),
+                IsHitTestVisible = false,
+                Child = new TextBlock
+                {
+                    Text = text,
+                    FontSize = 11,
+                    FontWeight = FontWeights.SemiBold,
+                    TextAlignment = TextAlignment.Center,
+                    Foreground = Brushes.Black
+                }
+            };
+
+            label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            Point center = ToCanvas(CourtGeometry.GetZoneLabelPoint(zone));
+            Canvas.SetLeft(label, center.X - label.DesiredSize.Width / 2);
+            Canvas.SetTop(label, center.Y - label.DesiredSize.Height / 2);
+            canvas.Children.Add(label);
+        }
+
+        /// <summary>
         /// Рисует бросок: зелёный кружок — попадание, красный крестик — промах.
         /// Выделенный бросок обводится жёлтым кольцом.
         /// </summary>
@@ -258,6 +316,42 @@ namespace ShotTracker.Views
             _zoneMap = zones;
             _zoneMapScale = pixelScale;
             return _zoneMap;
+        }
+
+        /// <summary>
+        /// Цвет зоны на тепловой карте: если бросков не было — почти прозрачный, иначе — по проценту.
+        /// </summary>
+        private static Color GetZoneColor(ShotCounter counter)
+        {
+            if (counter.Attempts == 0)
+            {
+                return Color.FromArgb(40, 255, 255, 255);
+            }
+
+            return GetHeatColor(counter.Percentage);
+        }
+
+        /// <summary>
+        /// Цвет по проценту: 0% — красный, 50% — жёлтый, 100% — зелёный.
+        /// </summary>
+        private static Color GetHeatColor(double percentage)
+        {
+            double t = Math.Max(0, Math.Min(1, percentage / 100));
+            byte red;
+            byte green;
+
+            if (t < 0.5)
+            {
+                red = 230;
+                green = (byte)(230 * t * 2);
+            }
+            else
+            {
+                red = (byte)(230 * (1 - t) * 2);
+                green = 200;
+            }
+
+            return Color.FromArgb(170, red, green, 40);
         }
 
         /// <summary>

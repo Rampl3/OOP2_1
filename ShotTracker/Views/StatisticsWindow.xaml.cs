@@ -66,7 +66,7 @@ namespace ShotTracker.Views
         private void ShowStatistics(List<Shot> shots)
         {
             Dictionary<CourtZone, ShotCounter> zoneStats = ShotStatistics.GetZoneStats(shots);
-            DrawHeatMap(zoneStats);
+            CourtDrawer.DrawZoneHeatMap(HeatCanvas, zoneStats);
 
             ZonesList.ItemsSource = zoneStats
                 .Select(pair => new
@@ -92,62 +92,6 @@ namespace ShotTracker.Views
             WorstZoneText.Text = worst.HasValue
                 ? $"{worst.Value.ToRussian()} — {zoneStats[worst.Value].Percentage:F0}%"
                 : $"Мало данных (нужно от {MinAttemptsForZone} бросков в зоне)";
-        }
-
-        /// <summary>
-        /// Рисует площадку и закрашивает каждую зону цветом по проценту попаданий.
-        /// В зонах, где были броски, пишет процент и «попал/бросил».
-        /// </summary>
-        private void DrawHeatMap(Dictionary<CourtZone, ShotCounter> zoneStats)
-        {
-            CourtDrawer.DrawCourt(HeatCanvas);
-            CourtDrawer.AddZoneLayer(
-                HeatCanvas,
-                zone => GetZoneColor(zoneStats[zone]),
-                Color.FromArgb(150, 36, 48, 66));
-
-            foreach (KeyValuePair<CourtZone, ShotCounter> pair in zoneStats)
-            {
-                if (pair.Key == CourtZone.FreeThrow || pair.Value.Attempts == 0)
-                {
-                    continue;
-                }
-
-                var label = new Border
-                {
-                    Background = new SolidColorBrush(Color.FromArgb(225, 255, 255, 255)),
-                    CornerRadius = new CornerRadius(6),
-                    Padding = new Thickness(5, 1, 5, 1),
-                    IsHitTestVisible = false,
-                    Child = new TextBlock
-                    {
-                        Text = $"{pair.Value.Percentage:F0}%\n{pair.Value.Made}/{pair.Value.Attempts}",
-                        FontSize = 11,
-                        FontWeight = FontWeights.SemiBold,
-                        TextAlignment = TextAlignment.Center,
-                        Foreground = Brushes.Black
-                    }
-                };
-
-                label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-                Point center = CourtDrawer.ToCanvas(CourtGeometry.GetZoneLabelPoint(pair.Key));
-                Canvas.SetLeft(label, center.X - label.DesiredSize.Width / 2);
-                Canvas.SetTop(label, center.Y - label.DesiredSize.Height / 2);
-                HeatCanvas.Children.Add(label);
-            }
-        }
-
-        /// <summary>
-        /// Цвет зоны: если бросков не было — почти прозрачный, иначе — по проценту.
-        /// </summary>
-        private static Color GetZoneColor(ShotCounter counter)
-        {
-            if (counter.Attempts == 0)
-            {
-                return Color.FromArgb(40, 255, 255, 255);
-            }
-
-            return GetHeatColor(counter.Percentage);
         }
 
         /// <summary>
@@ -220,29 +164,6 @@ namespace ShotTracker.Views
             Canvas.SetLeft(label, left);
             Canvas.SetTop(label, top);
             ProgressCanvas.Children.Add(label);
-        }
-
-        /// <summary>
-        /// Цвет клетки по проценту: 0% — красный, 50% — жёлтый, 100% — зелёный.
-        /// </summary>
-        private static Color GetHeatColor(double percentage)
-        {
-            double t = Math.Max(0, Math.Min(1, percentage / 100));
-            byte red;
-            byte green;
-
-            if (t < 0.5)
-            {
-                red = 230;
-                green = (byte)(230 * t * 2);
-            }
-            else
-            {
-                red = (byte)(230 * (1 - t) * 2);
-                green = 200;
-            }
-
-            return Color.FromArgb(170, red, green, 40);
         }
     }
 }
