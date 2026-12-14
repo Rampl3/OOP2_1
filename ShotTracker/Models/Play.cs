@@ -32,11 +32,29 @@ namespace ShotTracker.Models
         /// <param name="description">Описание.</param>
         /// <exception cref="ArgumentException">Если название пустое или слишком длинное.</exception>
         public Play(string name, PlayCategory category, string description)
+            : this(name, category, description, PlayStep.CreateStarting())
         {
+        }
+
+        /// <summary>
+        /// Создаёт розыгрыш с заданным первым шагом (так строятся готовые шаблоны).
+        /// </summary>
+        /// <param name="name">Название.</param>
+        /// <param name="category">Вид розыгрыша.</param>
+        /// <param name="description">Описание.</param>
+        /// <param name="firstStep">Первый шаг: начальная расстановка.</param>
+        /// <exception cref="ArgumentException">Если название пустое или слишком длинное.</exception>
+        public Play(string name, PlayCategory category, string description, PlayStep firstStep)
+        {
+            if (firstStep == null)
+            {
+                throw new ArgumentNullException(nameof(firstStep));
+            }
+
             Name = name;
             Category = category;
             Description = description;
-            _steps.Add(PlayStep.CreateStarting());
+            _steps.Add(firstStep);
         }
 
         /// <summary>Название розыгрыша. Не может быть пустым.</summary>

@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 using ShotTracker.Exceptions;
 using ShotTracker.Models;
 using ShotTracker.Services;
@@ -41,6 +43,21 @@ namespace ShotTracker.Views
         /// <summary>Окно само заполняет поле заметки — в этот момент не нужно записывать её в шаг.</summary>
         private bool _isShowingNote;
 
+        /// <summary>Сколько секунд при проигрывании показываются стрелки шага.</summary>
+        private const double ShowArrowsSeconds = 0.8;
+
+        /// <summary>Сколько секунд фишки плавно едут к позициям следующего шага.</summary>
+        private const double MoveSeconds = 0.7;
+
+        /// <summary>
+        /// Таймер проигрывания: примерно 60 раз в секунду вызывает PlaybackTimer_Tick,
+        /// и тот рисует очередной кадр. null — розыгрыш сейчас не проигрывается.
+        /// </summary>
+        private DispatcherTimer _playbackTimer;
+
+        /// <summary>Секундомер: сколько времени прошло с начала проигрывания.</summary>
+        private Stopwatch _playbackClock;
+
         /// <summary>
         /// Создаёт окно тактической доски.
         /// </summary>
@@ -50,6 +67,7 @@ namespace ShotTracker.Views
             InitializeComponent();
             _data = data;
             UpdateToolHint();
+            OfferTemplates();
             RefreshPlays(null);
         }
 
@@ -496,7 +514,213 @@ namespace ShotTracker.Views
 
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            StopPlayback();
             SavePlay();
+        }
+
+        /// <summary>
+        /// При первом открытии доски (розыгрышей ещё нет) предлагает загрузить готовые шаблоны.
+        /// </summary>
+        private void OfferTemplates()
+        {
+            if (_data.Plays.GetAll().Count > 0)
+            {
+                return;
+            }
+
+            MessageBoxResult answer = MessageBox.Show(
+                "Розыгрышей пока нет. Загрузить готовые шаблоны: пик-н-ролл, «отдал и открылся», хорнс?",
+                "Тактическая доска",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (answer != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            foreach (Play play in PlayTemplates.CreateAll())
+            {
+                if (!RunSafely(() => _data.Plays.Add(play)))
+                {
+                    return;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Кнопка «Проиграть» / «Стоп».
+        /// </summary>
+        private void PlayButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_playbackTimer != null)
+            {
+                StopPlayback();
+            }
+            else
+            {
+                StartPlayback();
+            }
+        }
+
+        /// <summary>
+        /// Запускает проигрывание с первого шага. На время проигрывания редактирование выключено.
+        /// </summary>
+        private void StartPlayback()
+        {
+            if (_play == null)
+            {
+                return;
+            }
+
+            SavePlay();
+            SetEditingEnabled(false);
+            PlayButton.Content = "■  Стоп";
+            StatusText.Text = "Проигрывание…";
+
+            _playbackClock = Stopwatch.StartNew();
+            _playbackTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
+            _playbackTimer.Tick += PlaybackTimer_Tick;
+            _playbackTimer.Start();
+            DrawPlaybackFrame(0);
+        }
+
+        /// <summary>
+        /// Останавливает проигрывание и показывает шаг, на котором остановились.
+        /// </summary>
+        private void StopPlayback()
+        {
+            if (_playbackTimer == null)
+            {
+                return;
+            }
+
+            _playbackTimer.Stop();
+            _playbackTimer = null;
+            _playbackClock = null;
+            PlayButton.Content = "▶  Проиграть";
+            StatusText.Text = string.Empty;
+            SetEditingEnabled(true);
+            ShowStep();
+        }
+
+        private void PlaybackTimer_Tick(object sender, EventArgs e)
+        {
+            bool isRunning = DrawPlaybackFrame(_playbackClock.Elapsed.TotalSeconds);
+            if (!isRunning)
+            {
+                StopPlayback();
+            }
+        }
+
+        /// <summary>
+        /// Рисует кадр проигрывания для момента времени seconds.
+        /// Каждый шаг: сначала 0,8 с показываются его стрелки, потом 0,7 с фишки едут
+        /// к позициям следующего шага. На последнем шаге проигрывание заканчивается.
+        /// </summary>
+        /// <param name="seconds">Сколько секунд прошло с начала.</param>
+        /// <returns>false, если розыгрыш закончился.</returns>
+        private bool DrawPlaybackFrame(double seconds)
+        {
+            int lastIndex = _play.Steps.Count - 1;
+            double stepSeconds = ShowArrowsSeconds + MoveSeconds;
+            int index = Math.Min((int)(seconds / stepSeconds), lastIndex);
+            double secondsInStep = seconds - index * stepSeconds;
+
+            _stepIndex = index;
+            StepText.Text = $"Шаг {index + 1} из {_play.Steps.Count}";
+            if (NoteBox.Text != _play.Steps[index].Note)
+            {
+                _isShowingNote = true;
+                NoteBox.Text = _play.Steps[index].Note;
+                _isShowingNote = false;
+            }
+
+            if (index == lastIndex)
+            {
+                RedrawBoard();
+                return secondsInStep < ShowArrowsSeconds + MoveSeconds;
+            }
+
+            if (secondsInStep < ShowArrowsSeconds)
+            {
+                RedrawBoard();
+                return true;
+            }
+
+            double progress = (secondsInStep - ShowArrowsSeconds) / MoveSeconds;
+            DrawBetweenSteps(_play.Steps[index], _play.Steps[index + 1], EaseInOut(progress));
+            return true;
+        }
+
+        /// <summary>
+        /// Рисует промежуточный кадр: каждая фишка — на доле progress пути
+        /// от позиции в шаге from к позиции в шаге to. Мяч летит от старого владельца к новому.
+        /// </summary>
+        private void DrawBetweenSteps(PlayStep from, PlayStep to, double progress)
+        {
+            CourtDrawer.DrawCourt(BoardCanvas);
+            bool showDefense = ShowDefenseCheck.IsChecked == true;
+
+            foreach (PlayerToken token in from.Players.OrderByDescending(token => token.Side))
+            {
+                if (token.Side == TeamSide.Defense && !showDefense)
+                {
+                    continue;
+                }
+
+                CourtPoint position = GetPositionBetween(from, to, token.Number, token.Side, progress);
+                CourtDrawer.DrawToken(BoardCanvas, token.MoveTo(position), false, false);
+            }
+
+            CourtPoint ballFrom = GetPositionBetween(from, to, from.BallHolder, TeamSide.Offense, progress);
+            CourtPoint ballTo = GetPositionBetween(from, to, to.BallHolder, TeamSide.Offense, progress);
+            CourtDrawer.DrawBall(BoardCanvas, ballFrom.MoveTowards(ballTo, progress));
+        }
+
+        /// <summary>
+        /// Где находится игрок в промежуточный момент между двумя шагами.
+        /// </summary>
+        private static CourtPoint GetPositionBetween(PlayStep from, PlayStep to, int number, TeamSide side, double progress)
+        {
+            PlayerToken? start = from.FindPlayer(number, side);
+            PlayerToken? end = to.FindPlayer(number, side);
+            if (start == null)
+            {
+                return end?.Position ?? CourtGeometry.Basket;
+            }
+
+            if (end == null)
+            {
+                return start.Value.Position;
+            }
+
+            return start.Value.Position.MoveTowards(end.Value.Position, progress);
+        }
+
+        /// <summary>
+        /// Плавность движения (easing in-out): фишка разгоняется в начале и тормозит в конце.
+        /// t от 0 до 1 превращается в 3t² − 2t³.
+        /// </summary>
+        private static double EaseInOut(double t)
+        {
+            t = Math.Max(0, Math.Min(1, t));
+            return t * t * (3 - 2 * t);
+        }
+
+        /// <summary>
+        /// Включает или выключает всё, чем можно изменить розыгрыш (на время проигрывания).
+        /// </summary>
+        private void SetEditingEnabled(bool isEnabled)
+        {
+            PlaysList.IsEnabled = isEnabled;
+            PlayButtonsPanel.IsEnabled = isEnabled;
+            ToolsWrap.IsEnabled = isEnabled;
+            StepButtonsPanel.IsEnabled = isEnabled;
+            PrevStepButton.IsEnabled = isEnabled;
+            NextStepButton.IsEnabled = isEnabled;
+            NoteBox.IsEnabled = isEnabled;
+            BoardCanvas.IsHitTestVisible = isEnabled;
         }
 
         private void PlaysList_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -536,9 +760,18 @@ namespace ShotTracker.Views
             }
             else
             {
-                PlayTitleText.Text = string.IsNullOrEmpty(_play.Description)
-                    ? $"{_play.Name}  ·  {_play.CategoryName}"
-                    : $"{_play.Name}  ·  {_play.CategoryName}  ·  {_play.Description}";
+                var parts = new List<string> { _play.Name };
+                if (_play.CategoryName != _play.Name)
+                {
+                    parts.Add(_play.CategoryName);
+                }
+
+                if (!string.IsNullOrEmpty(_play.Description))
+                {
+                    parts.Add(_play.Description);
+                }
+
+                PlayTitleText.Text = string.Join("  ·  ", parts);
             }
 
             ShowStep();
@@ -559,6 +792,7 @@ namespace ShotTracker.Views
                 NextStepButton.IsEnabled = false;
                 StepButtonsPanel.IsEnabled = false;
                 NoteBox.IsEnabled = false;
+                PlayButton.IsEnabled = false;
             }
             else
             {
@@ -568,6 +802,7 @@ namespace ShotTracker.Views
                 NextStepButton.IsEnabled = _stepIndex < _play.Steps.Count - 1;
                 StepButtonsPanel.IsEnabled = true;
                 NoteBox.IsEnabled = true;
+                PlayButton.IsEnabled = _play.Steps.Count > 1;
             }
 
             _isShowingNote = false;
