@@ -94,5 +94,28 @@ namespace ShotTracker.Models
                     return position.ToString();
             }
         }
+
+        /// <summary>
+        /// Возвращает русское название вида розыгрыша.
+        /// </summary>
+        /// <param name="category">Вид розыгрыша.</param>
+        public static string ToRussian(this PlayCategory category)
+        {
+            switch (category)
+            {
+                case PlayCategory.PickAndRoll:
+                    return "Пик-н-ролл";
+                case PlayCategory.Motion:
+                    return "Моушн";
+                case PlayCategory.Isolation:
+                    return "Изоляция";
+                case PlayCategory.SetPlay:
+                    return "Комбинация";
+                case PlayCategory.OutOfBounds:
+                    return "Вбрасывание";
+                default:
+                    return category.ToString();
+            }
+        }
     }
 }

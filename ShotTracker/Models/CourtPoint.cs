@@ -50,6 +50,18 @@ namespace ShotTracker.Models
         }
 
         /// <summary>
+        /// Возвращает точку на отрезке от этой точки к другой.
+        /// fraction = 0 — эта же точка, 1 — точка target, 0,5 — середина.
+        /// Нужно для расстановки защитников и плавной анимации на тактической доске.
+        /// </summary>
+        /// <param name="target">Куда двигаться.</param>
+        /// <param name="fraction">Какую долю пути пройти (от 0 до 1).</param>
+        public CourtPoint MoveTowards(CourtPoint target, double fraction)
+        {
+            return new CourtPoint(X + (target.X - X) * fraction, Y + (target.Y - Y) * fraction);
+        }
+
+        /// <summary>
         /// Возвращает строку вида "(7,5; 5,8) м".
         /// </summary>
         public override string ToString()
