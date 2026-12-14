@@ -9,8 +9,8 @@ namespace ShotTracker.Services
 {
     /// <summary>
     /// Точка доступа ко всем данным приложения.
-    /// Содержит два хранилища (игроки и тренировки) и операции,
-    /// которые затрагивают оба сразу (например, удаление игрока вместе с тренировками).
+    /// Содержит три хранилища (игроки, тренировки и розыгрыши тактической доски) и операции,
+    /// которые затрагивают несколько хранилищ сразу (например, удаление игрока вместе с тренировками).
     /// Окна работают с хранилищами через интерфейс IRepository, а не через конкретный класс.
     /// </summary>
     public class DataService
@@ -18,12 +18,13 @@ namespace ShotTracker.Services
         /// <summary>
         /// Создаёт сервис данных и загружает файлы из указанной папки.
         /// </summary>
-        /// <param name="dataFolder">Папка, где лежат players.json и sessions.json.</param>
+        /// <param name="dataFolder">Папка, где лежат players.json, sessions.json и plays.json.</param>
         public DataService(string dataFolder)
         {
             DataFolder = dataFolder;
             Players = new JsonRepository<Player>(Path.Combine(dataFolder, "players.json"));
             Sessions = new JsonRepository<TrainingSession>(Path.Combine(dataFolder, "sessions.json"));
+            Plays = new JsonRepository<Play>(Path.Combine(dataFolder, "plays.json"));
         }
 
         /// <summary>Папка с файлами данных.</summary>
@@ -34,6 +35,12 @@ namespace ShotTracker.Services
 
         /// <summary>Хранилище тренировок.</summary>
         public IRepository<TrainingSession> Sessions { get; }
+
+        /// <summary>
+        /// Хранилище розыгрышей тактической доски. Тот же обобщённый JsonRepository&lt;T&gt;,
+        /// новый класс хранилища не понадобился.
+        /// </summary>
+        public IRepository<Play> Plays { get; }
 
         /// <summary>
         /// Возвращает тренировки игрока, от новых к старым.

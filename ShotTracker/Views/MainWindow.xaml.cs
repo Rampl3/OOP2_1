@@ -218,6 +218,12 @@ namespace ShotTracker.Views
             window.ShowDialog();
         }
 
+        private void TacticsBoard_Click(object sender, RoutedEventArgs e)
+        {
+            var window = new TacticsBoardWindow(_data) { Owner = this };
+            window.ShowDialog();
+        }
+
         /// <summary>
         /// Открывает окно с площадкой для отметки бросков.
         /// </summary>
