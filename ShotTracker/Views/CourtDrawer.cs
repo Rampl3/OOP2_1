@@ -428,6 +428,120 @@ namespace ShotTracker.Views
         }
 
         /// <summary>
+        /// Рисует стрелку действия. Как именно — решает стиль, который даёт само действие (action.Style):
+        /// линия сплошная, пунктир или зигзаг; на конце — наконечник или черта заслона.
+        /// Начало стрелки отступает от центра фишки, чтобы линия не залезала под кружок.
+        /// </summary>
+        /// <param name="canvas">Холст с площадкой.</param>
+        /// <param name="action">Действие.</param>
+        public static void DrawAction(Canvas canvas, CourtAction action)
+        {
+            Point from = ToCanvas(action.From);
+            Point to = ToCanvas(action.To);
+            Vector direction = to - from;
+            double length = direction.Length;
+            if (length < 1)
+            {
+                return;
+            }
+
+            direction.Normalize();
+            Point start = from + direction * Math.Min(TokenRadius * Scale, length / 2);
+            ArrowStyle style = action.Style;
+
+            switch (style.Line)
+            {
+                case LineKind.Dashed:
+                    canvas.Children.Add(CreateActionLine(start, to, new DoubleCollection { 4, 3 }));
+                    break;
+                case LineKind.Zigzag:
+                    canvas.Children.Add(CreateZigzag(start, to, direction));
+                    break;
+                default:
+                    canvas.Children.Add(CreateActionLine(start, to, null));
+                    break;
+            }
+
+            if (style.End == EndKind.Bar)
+            {
+                var normal = new Vector(-direction.Y, direction.X);
+                double half = 0.3 * Scale;
+                canvas.Children.Add(CreateActionLine(to - normal * half, to + normal * half, null));
+            }
+            else
+            {
+                double headLength = 0.35 * Scale;
+                canvas.Children.Add(CreateActionLine(to, to - Rotate(direction, 30) * headLength, null));
+                canvas.Children.Add(CreateActionLine(to, to - Rotate(direction, -30) * headLength, null));
+            }
+        }
+
+        /// <summary>
+        /// Создаёт отрезок стрелки (тёмная линия). dashes — пунктир или null для сплошной.
+        /// </summary>
+        private static Line CreateActionLine(Point from, Point to, DoubleCollection dashes)
+        {
+            return new Line
+            {
+                X1 = from.X, Y1 = from.Y,
+                X2 = to.X, Y2 = to.Y,
+                Stroke = DefenseBrush,
+                StrokeThickness = 2.5,
+                StrokeDashArray = dashes,
+                StrokeStartLineCap = PenLineCap.Round,
+                StrokeEndLineCap = PenLineCap.Round,
+                IsHitTestVisible = false
+            };
+        }
+
+        /// <summary>
+        /// Создаёт линию-зигзаг (ведение): изломы через каждые 0,2 м с отклонением 0,15 м,
+        /// последние 0,4 м — прямо, чтобы наконечник был ровным.
+        /// </summary>
+        private static Polyline CreateZigzag(Point start, Point end, Vector direction)
+        {
+            var normal = new Vector(-direction.Y, direction.X);
+            Point zigEnd = end - direction * (0.4 * Scale);
+            double zigLength = (zigEnd - start).Length;
+            int count = Math.Max(2, (int)(zigLength / (0.2 * Scale)));
+            double amplitude = 0.15 * Scale;
+
+            var line = new Polyline
+            {
+                Stroke = DefenseBrush,
+                StrokeThickness = 2.5,
+                StrokeLineJoin = PenLineJoin.Round,
+                IsHitTestVisible = false
+            };
+
+            line.Points.Add(start);
+            if (Vector.Multiply(zigEnd - start, direction) > 0)
+            {
+                for (int i = 1; i < count; i++)
+                {
+                    double side = i % 2 == 0 ? -1 : 1;
+                    line.Points.Add(start + direction * (zigLength * i / count) + normal * (amplitude * side));
+                }
+
+                line.Points.Add(zigEnd);
+            }
+
+            line.Points.Add(end);
+            return line;
+        }
+
+        /// <summary>
+        /// Поворачивает вектор на угол в градусах (для «усиков» наконечника стрелки).
+        /// </summary>
+        private static Vector Rotate(Vector vector, double degrees)
+        {
+            double radians = degrees * Math.PI / 180;
+            double cos = Math.Cos(radians);
+            double sin = Math.Sin(radians);
+            return new Vector(vector.X * cos - vector.Y * sin, vector.X * sin + vector.Y * cos);
+        }
+
+        /// <summary>
         /// Добавляет текст так, чтобы его центр был в заданной точке.
         /// </summary>
         private static void AddCenteredText(Canvas canvas, string text, Point center, double fontSize, Brush foreground)

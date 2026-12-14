@@ -73,6 +73,18 @@
                     <WrapPanel>
                         <RadioButton x:Name="DragToolRadio" Content="Перемещать" GroupName="Tool" IsChecked="True"
                                      Margin="0,0,14,8" Checked="Tool_Checked" />
+                        <RadioButton x:Name="MoveToolRadio" Content="Движение" GroupName="Tool"
+                                     Margin="0,0,14,8" Checked="Tool_Checked" />
+                        <RadioButton x:Name="PassToolRadio" Content="Передача" GroupName="Tool"
+                                     Margin="0,0,14,8" Checked="Tool_Checked" />
+                        <RadioButton x:Name="ScreenToolRadio" Content="Заслон" GroupName="Tool"
+                                     Margin="0,0,14,8" Checked="Tool_Checked" />
+                        <RadioButton x:Name="DribbleToolRadio" Content="Ведение" GroupName="Tool"
+                                     Margin="0,0,14,8" Checked="Tool_Checked" />
+                        <RadioButton x:Name="BallToolRadio" Content="Мяч" GroupName="Tool"
+                                     Margin="0,0,14,8" Checked="Tool_Checked" />
+                        <RadioButton x:Name="DeleteToolRadio" Content="Удалить стрелку" GroupName="Tool"
+                                     Margin="0,0,14,8" Checked="Tool_Checked" />
                     </WrapPanel>
                     <TextBlock x:Name="ToolHintText" TextWrapping="Wrap" FontSize="12"
                                Foreground="{StaticResource MutedTextBrush}" Margin="0,2,0,10" />

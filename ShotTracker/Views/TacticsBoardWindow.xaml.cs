@@ -4,6 +4,8 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Shapes;
 using ShotTracker.Exceptions;
 using ShotTracker.Models;
 using ShotTracker.Services;
@@ -27,6 +29,15 @@ namespace ShotTracker.Views
         /// <summary>Фишка, которую сейчас тянут мышью (null — никого не тянут).</summary>
         private PlayerToken? _draggedToken;
 
+        /// <summary>Игрок, от которого сейчас рисуют стрелку (null — стрелку не рисуют).</summary>
+        private PlayerToken? _actionStart;
+
+        /// <summary>Полупрозрачная линия-превью, пока стрелку тянут мышью.</summary>
+        private Line _previewLine;
+
+        /// <summary>Как близко к стрелке нужно кликнуть, чтобы её удалить, в метрах.</summary>
+        private const double DeleteDistance = 0.4;
+
         /// <summary>
         /// Создаёт окно тактической доски.
         /// </summary>
@@ -44,6 +55,38 @@ namespace ShotTracker.Views
 
         /// <summary>Показанный шаг (или null, если розыгрыш не выбран).</summary>
         private PlayStep CurrentStep => _play?.Steps[_stepIndex];
+
+        /// <summary>
+        /// Какое действие рисует выбранный инструмент; null — инструмент не рисует стрелки
+        /// («Перемещать», «Мяч», «Удалить стрелку»).
+        /// </summary>
+        private ActionType? SelectedActionType
+        {
+            get
+            {
+                if (MoveToolRadio.IsChecked == true)
+                {
+                    return ActionType.Move;
+                }
+
+                if (PassToolRadio.IsChecked == true)
+                {
+                    return ActionType.Pass;
+                }
+
+                if (ScreenToolRadio.IsChecked == true)
+                {
+                    return ActionType.Screen;
+                }
+
+                if (DribbleToolRadio.IsChecked == true)
+                {
+                    return ActionType.Dribble;
+                }
+
+                return null;
+            }
+        }
 
         private void AddPlay_Click(object sender, RoutedEventArgs e)
         {
@@ -134,17 +177,55 @@ namespace ShotTracker.Views
 
         /// <summary>
         /// Нажатие кнопки мыши на площадке (точка уже переведена в метры).
-        /// В режиме «Перемещать» начинает перетаскивание фишки: CaptureMouse() «захватывает» мышь,
-        /// чтобы события MouseMove приходили, даже если курсор быстро ушёл с фишки.
+        /// Что произойдёт, зависит от инструмента: удалить стрелку, отдать мяч,
+        /// начать рисовать стрелку или начать перетаскивать фишку.
+        /// CaptureMouse() «захватывает» мышь, чтобы события MouseMove приходили,
+        /// даже если курсор быстро ушёл с фишки.
         /// </summary>
         private void PointerDown(CourtPoint point)
         {
-            if (CurrentStep == null)
+            PlayStep step = CurrentStep;
+            if (step == null)
             {
                 return;
             }
 
+            if (DeleteToolRadio.IsChecked == true)
+            {
+                DeleteActionAt(point);
+                return;
+            }
+
             PlayerToken? token = FindTokenAt(point);
+            bool isAttacker = token != null && token.Value.Side == TeamSide.Offense;
+
+            if (BallToolRadio.IsChecked == true)
+            {
+                if (!isAttacker)
+                {
+                    StatusText.Text = "Нажмите на игрока нападения (оранжевый кружок), чтобы отдать ему мяч.";
+                    return;
+                }
+
+                step.BallHolder = token.Value.Number;
+                SavePlay();
+                RedrawBoard();
+                StatusText.Text = $"Мяч у игрока #{token.Value.Number}.";
+                return;
+            }
+
+            if (SelectedActionType != null)
+            {
+                if (!isAttacker)
+                {
+                    StatusText.Text = "Нажмите на игрока нападения (оранжевый кружок) и потяните.";
+                    return;
+                }
+
+                StartActionPreview(token.Value);
+                return;
+            }
+
             if (token == null)
             {
                 return;
@@ -156,10 +237,83 @@ namespace ShotTracker.Views
         }
 
         /// <summary>
+        /// Начинает рисовать стрелку от игрока: появляется полупрозрачная линия-превью.
+        /// </summary>
+        private void StartActionPreview(PlayerToken token)
+        {
+            _actionStart = token;
+            Point start = CourtDrawer.ToCanvas(token.Position);
+            _previewLine = new Line
+            {
+                X1 = start.X, Y1 = start.Y,
+                X2 = start.X, Y2 = start.Y,
+                Stroke = Brushes.Black,
+                StrokeThickness = 2.5,
+                Opacity = 0.4,
+                IsHitTestVisible = false
+            };
+            BoardCanvas.Children.Add(_previewLine);
+            BoardCanvas.CaptureMouse();
+        }
+
+        /// <summary>
+        /// Стрелку отпустили: фабрика создаёт действие нужного класса и проверяет его.
+        /// Если действие некорректно, фабрика бросает InvalidActionException — показываем текст ошибки.
+        /// </summary>
+        private void FinishAction(CourtPoint point)
+        {
+            PlayerToken start = _actionStart.Value;
+            ActionType type = SelectedActionType ?? ActionType.Move;
+            _actionStart = null;
+            _previewLine = null;
+            BoardCanvas.ReleaseMouseCapture();
+
+            try
+            {
+                CourtAction action = CourtActionFactory.Create(type, start.Number, start.Position, point, CurrentStep.BallHolder);
+                CurrentStep.AddAction(action);
+                SavePlay();
+                StatusText.Text = $"Добавлено: {action}.";
+            }
+            catch (InvalidActionException ex)
+            {
+                StatusText.Text = ex.Message;
+            }
+
+            RedrawBoard();
+        }
+
+        /// <summary>
+        /// Удаляет стрелку рядом с точкой клика.
+        /// </summary>
+        private void DeleteActionAt(CourtPoint point)
+        {
+            CourtAction action = CurrentStep.FindActionNear(point, DeleteDistance);
+            if (action == null)
+            {
+                StatusText.Text = "Рядом нет стрелки — кликните прямо по линии.";
+                return;
+            }
+
+            CurrentStep.RemoveAction(action);
+            SavePlay();
+            RedrawBoard();
+            StatusText.Text = $"Удалено: {action}.";
+        }
+
+        /// <summary>
         /// Движение мыши: если тянем фишку — переставляем её (не дальше границ площадки).
         /// </summary>
         private void PointerMove(CourtPoint point)
         {
+            if (_previewLine != null)
+            {
+                Point end = CourtDrawer.ToCanvas(point);
+                _previewLine.X2 = end.X;
+                _previewLine.Y2 = end.Y;
+                return;
+            }
+
             if (_draggedToken == null)
             {
                 return;
@@ -176,6 +330,12 @@ namespace ShotTracker.Views
         /// </summary>
         private void PointerUp(CourtPoint point)
         {
+            if (_actionStart != null)
+            {
+                FinishAction(point);
+                return;
+            }
+
             if (_draggedToken == null)
             {
                 return;
@@ -239,7 +399,23 @@ namespace ShotTracker.Views
                 return;
             }
 
-            ToolHintText.Text = "Тяните фишку мышью, чтобы поставить игрока на новое место.";
+            if (DeleteToolRadio.IsChecked == true)
+            {
+                ToolHintText.Text = "Кликните по стрелке, чтобы удалить её.";
+            }
+            else if (BallToolRadio.IsChecked == true)
+            {
+                ToolHintText.Text = "Кликните по игроку нападения — мяч перейдёт к нему.";
+            }
+            else if (SelectedActionType != null)
+            {
+                ToolHintText.Text = "Нажмите на игрока нападения и потяните туда, куда направлено действие. "
+                    + "Передачу и ведение делает только игрок с мячом.";
+            }
+            else
+            {
+                ToolHintText.Text = "Тяните фишку мышью, чтобы поставить игрока на новое место.";
+            }
         }
 
         private void PlaysList_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -298,6 +474,11 @@ namespace ShotTracker.Views
             if (step == null)
             {
                 return;
+            }
+
+            foreach (CourtAction action in step.Actions)
+            {
+                CourtDrawer.DrawAction(BoardCanvas, action);
             }
 
             if (ShowDefenseCheck.IsChecked == true)
