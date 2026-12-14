@@ -26,6 +26,7 @@ namespace ShotTracker.Views
         {
             InitializeComponent();
             _data = data;
+            UpdateThemeButton();
             RefreshPlayers(null);
         }
 
@@ -218,6 +219,26 @@ namespace ShotTracker.Views
             window.ShowDialog();
         }
 
+        /// <summary>
+        /// Переключает дневную и ночную тему и запоминает выбор.
+        /// </summary>
+        private void Theme_Click(object sender, RoutedEventArgs e)
+        {
+            ThemeManager.Toggle();
+            UpdateThemeButton();
+            RunSafely(() => ThemeManager.Save(_data.DataFolder));
+        }
+
+        /// <summary>
+        /// Подпись кнопки темы: показывает, на какую тему она переключит.
+        /// </summary>
+        private void UpdateThemeButton()
+        {
+            bool isDark = ThemeManager.CurrentTheme == AppTheme.Dark;
+            ThemeButton.Content = isDark ? "☼ День" : "☾ Ночь";
+            ThemeButton.ToolTip = isDark ? "Включить дневную тему" : "Включить ночную тему";
+        }
+
         private void TacticsBoard_Click(object sender, RoutedEventArgs e)
         {
             var window = new TacticsBoardWindow(_data) { Owner = this };
@@ -267,7 +288,7 @@ namespace ShotTracker.Views
             {
                 SessionsList.ItemsSource = null;
                 PlayerNameText.Text = "Выберите игрока";
-                PlayerInfoText.Text = "Список игроков — слева. Чтобы начать, добавьте игрока кнопкой «+ Игрок».";
+                PlayerInfoText.Text = string.Empty;
                 SessionsCountText.Text = "—";
                 ShotsCountText.Text = "—";
                 PercentText.Text = "—";

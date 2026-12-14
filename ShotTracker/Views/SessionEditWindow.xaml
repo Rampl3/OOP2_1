@@ -7,7 +7,8 @@
         WindowStartupLocation="CenterOwner"
         FontFamily="Segoe UI"
         UseLayoutRounding="True"
-        Background="{StaticResource WindowBackgroundBrush}">
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource TextBrush}">
     <StackPanel>
         <Border Style="{StaticResource HeaderBar}">
             <StackPanel>

@@ -36,6 +36,8 @@ namespace ShotTracker
                 return;
             }
 
+            ThemeManager.Apply(ThemeManager.Load(data.DataFolder));
+
             if (data.Players.GetAll().Count == 0)
             {
                 MessageBoxResult answer = MessageBox.Show(

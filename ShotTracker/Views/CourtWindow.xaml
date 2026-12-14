@@ -6,18 +6,19 @@
         WindowStartupLocation="CenterOwner"
         FontFamily="Segoe UI"
         UseLayoutRounding="True"
-        Background="{StaticResource WindowBackgroundBrush}">
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource TextBrush}">
     <DockPanel>
         <!-- ===================== Шапка ===================== -->
         <Border DockPanel.Dock="Top" Style="{StaticResource HeaderBar}">
             <DockPanel>
                 <!-- Легенда -->
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Ellipse Width="12" Height="12" Fill="{StaticResource SuccessBrush}" Stroke="White" StrokeThickness="1.5" />
-                    <TextBlock Text="левый клик — попал" Foreground="{StaticResource SidebarTextBrush}" Margin="6,0,18,0" />
-                    <Path Data="M 0,0 L 10,10 M 0,10 L 10,0" Stroke="{StaticResource DangerBrush}" StrokeThickness="2.5"
+                    <Ellipse Width="12" Height="12" Fill="{DynamicResource SuccessBrush}" Stroke="White" StrokeThickness="1.5" />
+                    <TextBlock Text="левый клик — попал" Foreground="{DynamicResource SidebarTextBrush}" Margin="6,0,18,0" />
+                    <Path Data="M 0,0 L 10,10 M 0,10 L 10,0" Stroke="{DynamicResource DangerBrush}" StrokeThickness="2.5"
                           VerticalAlignment="Center" />
-                    <TextBlock Text="правый клик — промах" Foreground="{StaticResource SidebarTextBrush}" Margin="6,0,0,0" />
+                    <TextBlock Text="правый клик — промах" Foreground="{DynamicResource SidebarTextBrush}" Margin="6,0,0,0" />
                 </StackPanel>
                 <StackPanel>
                     <TextBlock x:Name="SessionTitleText" Style="{StaticResource HeaderTitle}" />
@@ -61,7 +62,7 @@
                         <StackPanel>
                             <TextBlock Text="Процент" Style="{StaticResource StatLabel}" />
                             <TextBlock x:Name="PercentText" Style="{StaticResource StatValue}"
-                                       Foreground="{StaticResource AccentBrush}" />
+                                       Foreground="{DynamicResource AccentBrush}" />
                         </StackPanel>
                         <StackPanel>
                             <TextBlock Text="Очков" Style="{StaticResource StatLabel}" />
@@ -74,26 +75,26 @@
                 <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Margin="0,0,0,12">
                     <StackPanel>
                         <DockPanel Margin="0,0,0,4">
-                            <TextBlock DockPanel.Dock="Right" x:Name="TwoText" Foreground="{StaticResource MutedTextBrush}" />
+                            <TextBlock DockPanel.Dock="Right" x:Name="TwoText" Foreground="{DynamicResource MutedTextBrush}" />
                             <TextBlock Text="Двухочковые" FontWeight="SemiBold" />
                         </DockPanel>
                         <ProgressBar x:Name="TwoBar" Style="{StaticResource PercentBar}" Margin="0,0,0,12" />
 
                         <DockPanel Margin="0,0,0,4">
-                            <TextBlock DockPanel.Dock="Right" x:Name="ThreeText" Foreground="{StaticResource MutedTextBrush}" />
+                            <TextBlock DockPanel.Dock="Right" x:Name="ThreeText" Foreground="{DynamicResource MutedTextBrush}" />
                             <TextBlock Text="Трёхочковые" FontWeight="SemiBold" />
                         </DockPanel>
                         <ProgressBar x:Name="ThreeBar" Style="{StaticResource PercentBar}" Margin="0,0,0,12" />
 
                         <DockPanel Margin="0,0,0,4">
-                            <TextBlock DockPanel.Dock="Right" x:Name="FreeText" Foreground="{StaticResource MutedTextBrush}" />
+                            <TextBlock DockPanel.Dock="Right" x:Name="FreeText" Foreground="{DynamicResource MutedTextBrush}" />
                             <TextBlock Text="Штрафные" FontWeight="SemiBold" />
                         </DockPanel>
                         <ProgressBar x:Name="FreeBar" Style="{StaticResource PercentBar}" Margin="0,0,0,12" />
 
                         <UniformGrid Columns="2">
                             <Button Content="Штрафной: попал" Click="FreeThrowMade_Click"
-                                    Background="{StaticResource SuccessBrush}" Margin="0,0,6,0" />
+                                    Background="{DynamicResource SuccessBrush}" Margin="0,0,6,0" />
                             <Button Content="Штрафной: промах" Click="FreeThrowMissed_Click"
                                     Style="{StaticResource GhostButton}" Margin="6,0,0,0" />
                         </UniformGrid>
@@ -108,7 +109,7 @@
 
                         <StackPanel DockPanel.Dock="Bottom">
                             <TextBlock x:Name="StatusText" Margin="4,8,0,8" TextWrapping="Wrap"
-                                       Foreground="{StaticResource AccentBrush}" />
+                                       Foreground="{DynamicResource AccentBrush}" />
                             <WrapPanel>
                                 <Button Content="Отменить" Click="UndoLast_Click" Style="{StaticResource GhostButton}"
                                         ToolTip="Отменить последний бросок" />
@@ -126,14 +127,14 @@
                                 <DataTemplate>
                                     <StackPanel Orientation="Horizontal">
                                         <Ellipse x:Name="Marker" Width="10" Height="10"
-                                                 Fill="{StaticResource DangerBrush}" VerticalAlignment="Center" />
+                                                 Fill="{DynamicResource DangerBrush}" VerticalAlignment="Center" />
                                         <TextBlock Text="{Binding}" Margin="10,0,0,0" FontSize="12"
-                                                   Foreground="{StaticResource TextBrush}" />
+                                                   Foreground="{DynamicResource TextBrush}" />
                                     </StackPanel>
                                     <DataTemplate.Triggers>
                                         <!-- Попадание — зелёный кружок, промах — красный -->
                                         <DataTrigger Binding="{Binding IsMade}" Value="True">
-                                            <Setter TargetName="Marker" Property="Fill" Value="{StaticResource SuccessBrush}" />
+                                            <Setter TargetName="Marker" Property="Fill" Value="{DynamicResource SuccessBrush}" />
                                         </DataTrigger>
                                     </DataTemplate.Triggers>
                                 </DataTemplate>

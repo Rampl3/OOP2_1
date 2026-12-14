@@ -4,31 +4,21 @@
              Startup="Application_Startup"
              DispatcherUnhandledException="Application_DispatcherUnhandledException">
     <Application.Resources>
+        <ResourceDictionary>
 
-        <!-- ===================== Цвета ===================== -->
-        <SolidColorBrush x:Key="AccentBrush" Color="#FF7A1A" />
-        <SolidColorBrush x:Key="AccentSoftBrush" Color="#FFF1E6" />
-        <SolidColorBrush x:Key="SecondPlayerBrush" Color="#3B82F6" />
-        <SolidColorBrush x:Key="SidebarBrush" Color="#18202B" />
-        <SolidColorBrush x:Key="SidebarItemHoverBrush" Color="#232D3A" />
-        <SolidColorBrush x:Key="SidebarItemSelectedBrush" Color="#33FF7A1A" />
-        <SolidColorBrush x:Key="SidebarTextBrush" Color="#E6EAF0" />
-        <SolidColorBrush x:Key="SidebarMutedBrush" Color="#8A96A8" />
-        <SolidColorBrush x:Key="DarkBrush" Color="#243042" />
-        <SolidColorBrush x:Key="DangerBrush" Color="#E5484D" />
-        <SolidColorBrush x:Key="SuccessBrush" Color="#2FA36B" />
-        <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#EEF1F5" />
-        <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF" />
-        <SolidColorBrush x:Key="CardBorderBrush" Color="#DCE2EA" />
-        <SolidColorBrush x:Key="TextBrush" Color="#1B2430" />
-        <SolidColorBrush x:Key="MutedTextBrush" Color="#6B7A90" />
-        <SolidColorBrush x:Key="TrackBrush" Color="#E9EDF2" />
+        <!-- ===================== Цвета =====================
+             Цвета лежат в отдельных файлах тем: Themes/LightTheme.xaml и Themes/DarkTheme.xaml.
+             ThemeManager записывает цвета выбранной темы в ресурсы приложения, а окна берут их через DynamicResource,
+             поэтому сразу перекрашиваются. -->
+        <ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary Source="Themes/LightTheme.xaml" />
+        </ResourceDictionary.MergedDictionaries>
 
         <!-- ===================== Кнопки ===================== -->
 
         <!-- Основная кнопка: оранжевая, со скруглёнными углами -->
         <Style TargetType="Button">
-            <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
             <Setter Property="Foreground" Value="White" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="FontSize" Value="13" />
@@ -64,26 +54,26 @@
 
         <!-- Тёмная кнопка для второстепенных действий -->
         <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Background" Value="{StaticResource DarkBrush}" />
+            <Setter Property="Background" Value="{DynamicResource DarkBrush}" />
         </Style>
 
         <!-- Светлая кнопка с рамкой -->
         <Style x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Background" Value="White" />
-            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
         </Style>
 
         <!-- Красная кнопка для удаления -->
         <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Background" Value="{StaticResource DangerBrush}" />
+            <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
         </Style>
 
         <!-- Кнопки в тёмной боковой панели -->
         <Style x:Key="SidebarButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Background" Value="{StaticResource SidebarItemHoverBrush}" />
-            <Setter Property="Foreground" Value="{StaticResource SidebarTextBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SidebarItemHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SidebarTextBrush}" />
         </Style>
 
         <!-- ===================== Карточки и текст ===================== -->
@@ -92,8 +82,8 @@
              Тень (DropShadowEffect) специально не используется: эффект заставляет WPF
              рисовать содержимое как картинку, и текст становится размытым. -->
         <Style x:Key="Card" TargetType="Border">
-            <Setter Property="Background" Value="{StaticResource CardBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="12" />
             <Setter Property="Padding" Value="16" />
@@ -101,7 +91,7 @@
 
         <!-- Тёмная шапка окна -->
         <Style x:Key="HeaderBar" TargetType="Border">
-            <Setter Property="Background" Value="{StaticResource SidebarBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SidebarBrush}" />
             <Setter Property="Padding" Value="20,12" />
         </Style>
 
@@ -112,14 +102,14 @@
         </Style>
 
         <Style x:Key="HeaderSubtitle" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource SidebarMutedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SidebarMutedBrush}" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="Margin" Value="0,2,0,0" />
         </Style>
 
         <!-- Заголовок карточки -->
         <Style x:Key="CardTitle" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
             <Setter Property="FontSize" Value="15" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Margin" Value="0,0,0,10" />
@@ -127,13 +117,13 @@
 
         <!-- Подпись в плитке с показателем -->
         <Style x:Key="StatLabel" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
             <Setter Property="FontSize" Value="12" />
         </Style>
 
         <!-- Большое число в плитке с показателем -->
         <Style x:Key="StatValue" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
             <Setter Property="FontSize" Value="26" />
             <Setter Property="FontWeight" Value="Bold" />
             <Setter Property="Margin" Value="0,2,0,0" />
@@ -141,7 +131,7 @@
 
         <!-- Подписи к полям ввода -->
         <Style x:Key="FieldLabel" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="Margin" Value="0,0,0,4" />
         </Style>
@@ -152,9 +142,10 @@
             <Setter Property="Padding" Value="8,6" />
             <Setter Property="Margin" Value="0,0,0,12" />
             <Setter Property="FontSize" Value="13" />
-            <Setter Property="Background" Value="White" />
-            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource InputBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="CaretBrush" Value="{DynamicResource TextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -168,7 +159,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -178,9 +169,9 @@
 
         <!-- Поле поиска в тёмной боковой панели -->
         <Style x:Key="SidebarTextBox" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
-            <Setter Property="Background" Value="{StaticResource SidebarItemHoverBrush}" />
-            <Setter Property="Foreground" Value="{StaticResource SidebarTextBrush}" />
-            <Setter Property="BorderBrush" Value="#2F3A48" />
+            <Setter Property="Background" Value="{DynamicResource SidebarItemHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SidebarTextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SidebarBorderBrush}" />
             <Setter Property="CaretBrush" Value="White" />
         </Style>
 
@@ -188,6 +179,15 @@
             <Setter Property="Padding" Value="8,6" />
             <Setter Property="Margin" Value="0,0,0,12" />
             <Setter Property="FontSize" Value="13" />
+        </Style>
+
+        <!-- Переключатели и флажки: цвет текста берётся из темы -->
+        <Style TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        </Style>
+
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
         </Style>
 
         <Style TargetType="DatePicker">
@@ -200,7 +200,7 @@
 
         <!-- Список игроков в тёмной боковой панели -->
         <Style x:Key="SidebarListItem" TargetType="ListBoxItem">
-            <Setter Property="Foreground" Value="{StaticResource SidebarTextBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SidebarTextBrush}" />
             <Setter Property="Margin" Value="0,0,0,4" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
@@ -211,10 +211,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource SidebarItemHoverBrush}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SidebarItemHoverBrush}" />
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource SidebarItemSelectedBrush}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SidebarItemSelectedBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -224,7 +224,7 @@
 
         <!-- Строка таблицы (ListView + GridView) -->
         <Style TargetType="ListViewItem">
-            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
@@ -237,10 +237,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#F6F8FB" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBrush}" />
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentSoftBrush}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -250,14 +250,14 @@
 
         <!-- Заголовок столбца таблицы -->
         <Style TargetType="GridViewColumnHeader">
-            <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="HorizontalContentAlignment" Value="Left" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="GridViewColumnHeader">
-                        <Border BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,0,0,1" Padding="8,4,8,8">
+                        <Border BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,0,0,1" Padding="8,4,8,8">
                             <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
                         </Border>
                     </ControlTemplate>
@@ -281,10 +281,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#F6F8FB" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBrush}" />
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentSoftBrush}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -297,8 +297,8 @@
             <Setter Property="Height" Value="8" />
             <Setter Property="Minimum" Value="0" />
             <Setter Property="Maximum" Value="100" />
-            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
-            <Setter Property="Background" Value="{StaticResource TrackBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Background" Value="{DynamicResource TrackBrush}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ProgressBar">
@@ -312,5 +312,6 @@
             </Setter>
         </Style>
 
+        </ResourceDictionary>
     </Application.Resources>
 </Application>

@@ -6,21 +6,22 @@
         WindowStartupLocation="CenterOwner"
         FontFamily="Segoe UI"
         UseLayoutRounding="True"
-        Background="{StaticResource WindowBackgroundBrush}">
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource TextBrush}">
     <DockPanel>
         <!-- Шапка: выбор игроков и периода -->
         <Border DockPanel.Dock="Top" Style="{StaticResource HeaderBar}">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Ellipse Width="10" Height="10" Fill="{StaticResource AccentBrush}" Margin="0,0,8,0" />
+                    <Ellipse Width="10" Height="10" Fill="{DynamicResource AccentBrush}" Margin="0,0,8,0" />
                     <ComboBox x:Name="FirstPlayerBox" Width="230" Margin="0"
                               SelectionChanged="Selection_Changed" />
-                    <TextBlock Text="vs" Foreground="{StaticResource SidebarMutedBrush}" FontWeight="SemiBold"
+                    <TextBlock Text="vs" Foreground="{DynamicResource SidebarMutedBrush}" FontWeight="SemiBold"
                                VerticalAlignment="Center" Margin="12,0" />
-                    <Ellipse Width="10" Height="10" Fill="{StaticResource SecondPlayerBrush}" Margin="0,0,8,0" />
+                    <Ellipse Width="10" Height="10" Fill="{DynamicResource SecondPlayerBrush}" Margin="0,0,8,0" />
                     <ComboBox x:Name="SecondPlayerBox" Width="230" Margin="0"
                               SelectionChanged="Selection_Changed" />
-                    <TextBlock Text="Период:" Foreground="{StaticResource SidebarMutedBrush}"
+                    <TextBlock Text="Период:" Foreground="{DynamicResource SidebarMutedBrush}"
                                VerticalAlignment="Center" Margin="24,0,10,0" />
                     <ComboBox x:Name="PeriodBox" Width="170" Margin="0"
                               DisplayMemberPath="Text" SelectedValuePath="Days"
@@ -36,7 +37,7 @@
         <Grid>
             <!-- Сообщение вместо сравнения (например, выбран один и тот же игрок) -->
             <TextBlock x:Name="MessageText" Visibility="Collapsed" FontSize="16" FontWeight="SemiBold"
-                       Foreground="{StaticResource MutedTextBrush}"
+                       Foreground="{DynamicResource MutedTextBrush}"
                        HorizontalAlignment="Center" VerticalAlignment="Center" />
 
             <ScrollViewer x:Name="ComparisonPanel" VerticalScrollBarVisibility="Auto"
@@ -57,7 +58,7 @@
 
                     <!-- Переключатель режима карт -->
                     <StackPanel Grid.ColumnSpan="3" Orientation="Horizontal" Margin="2,0,0,10">
-                        <TextBlock Text="Режим карт:" Foreground="{StaticResource MutedTextBrush}"
+                        <TextBlock Text="Режим карт:" Foreground="{DynamicResource MutedTextBrush}"
                                    VerticalAlignment="Center" Margin="0,0,12,0" />
                         <RadioButton x:Name="PercentModeRadio" Content="Проценты" GroupName="MapMode"
                                      IsChecked="True" VerticalAlignment="Center" Margin="0,0,16,0"
@@ -70,7 +71,7 @@
                     <Border Grid.Row="1" Style="{StaticResource Card}" Padding="12" VerticalAlignment="Top">
                         <StackPanel>
                             <DockPanel Margin="2,0,2,8">
-                                <Ellipse x:Name="FirstTitleDot" Width="10" Height="10" Fill="{StaticResource AccentBrush}"
+                                <Ellipse x:Name="FirstTitleDot" Width="10" Height="10" Fill="{DynamicResource AccentBrush}"
                                          VerticalAlignment="Center" Margin="0,0,8,0" />
                                 <TextBlock x:Name="FirstTitleText" Style="{StaticResource CardTitle}" Margin="0"
                                            TextTrimming="CharacterEllipsis" />
@@ -81,11 +82,11 @@
                                         <Canvas x:Name="FirstCanvas" ClipToBounds="True" />
                                     </Border>
                                 </Viewbox>
-                                <Border x:Name="FirstEmptyBorder" Visibility="Collapsed" Background="White"
+                                <Border x:Name="FirstEmptyBorder" Visibility="Collapsed" Background="{DynamicResource CardBrush}"
                                         CornerRadius="8" Padding="14,8"
                                         HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <TextBlock Text="Нет бросков за выбранный период" FontWeight="SemiBold"
-                                               Foreground="{StaticResource TextBrush}" />
+                                               Foreground="{DynamicResource TextBrush}" />
                                 </Border>
                             </Grid>
                         </StackPanel>
@@ -97,7 +98,7 @@
                         <StackPanel>
                             <DockPanel Margin="2,0,2,8">
                                 <Ellipse x:Name="SecondTitleDot" Width="10" Height="10"
-                                         Fill="{StaticResource SecondPlayerBrush}"
+                                         Fill="{DynamicResource SecondPlayerBrush}"
                                          VerticalAlignment="Center" Margin="0,0,8,0" />
                                 <TextBlock x:Name="SecondTitleText" Style="{StaticResource CardTitle}" Margin="0"
                                            TextTrimming="CharacterEllipsis" />
@@ -108,11 +109,11 @@
                                         <Canvas x:Name="SecondCanvas" ClipToBounds="True" />
                                     </Border>
                                 </Viewbox>
-                                <Border x:Name="SecondEmptyBorder" Visibility="Collapsed" Background="White"
+                                <Border x:Name="SecondEmptyBorder" Visibility="Collapsed" Background="{DynamicResource CardBrush}"
                                         CornerRadius="8" Padding="14,8"
                                         HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <TextBlock Text="Нет бросков за выбранный период" FontWeight="SemiBold"
-                                               Foreground="{StaticResource TextBrush}" />
+                                               Foreground="{DynamicResource TextBrush}" />
                                 </Border>
                             </Grid>
                             <StackPanel x:Name="LegendPanel" Visibility="Collapsed" Margin="2,4,2,0">
@@ -120,28 +121,28 @@
                                     <Rectangle Width="18" Height="18" RadiusX="4" RadiusY="4" Fill="#C8FF7A1A"
                                                Margin="0,0,10,0" />
                                     <TextBlock x:Name="LegendFirstText" VerticalAlignment="Center" TextWrapping="Wrap"
-                                               Foreground="{StaticResource TextBrush}" />
+                                               Foreground="{DynamicResource TextBrush}" />
                                 </DockPanel>
                                 <DockPanel Margin="0,0,0,10">
                                     <Rectangle Width="18" Height="18" RadiusX="4" RadiusY="4" Fill="#C83B82F6"
                                                Margin="0,0,10,0" />
                                     <TextBlock x:Name="LegendSecondText" VerticalAlignment="Center" TextWrapping="Wrap"
-                                               Foreground="{StaticResource TextBrush}" />
+                                               Foreground="{DynamicResource TextBrush}" />
                                 </DockPanel>
                                 <DockPanel Margin="0,0,0,10">
                                     <Rectangle Width="18" Height="18" RadiusX="4" RadiusY="4" Fill="#8C9AA5B4"
                                                Margin="0,0,10,0" />
                                     <TextBlock Text="Примерно одинаково (разница меньше 3 п.п.)" VerticalAlignment="Center"
-                                               TextWrapping="Wrap" Foreground="{StaticResource TextBrush}" />
+                                               TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}" />
                                 </DockPanel>
                                 <DockPanel Margin="0,0,0,14">
-                                    <Rectangle Width="18" Height="18" RadiusX="4" RadiusY="4" Fill="White"
-                                               Stroke="{StaticResource CardBorderBrush}" Margin="0,0,10,0" />
+                                    <Rectangle Width="18" Height="18" RadiusX="4" RadiusY="4" Fill="{DynamicResource CardBrush}"
+                                               Stroke="{DynamicResource CardBorderBrush}" Margin="0,0,10,0" />
                                     <TextBlock Text="Мало данных: у кого-то меньше 5 бросков в зоне"
                                                VerticalAlignment="Center" TextWrapping="Wrap"
-                                               Foreground="{StaticResource TextBrush}" />
+                                               Foreground="{DynamicResource TextBrush}" />
                                 </DockPanel>
-                                <TextBlock TextWrapping="Wrap" Foreground="{StaticResource MutedTextBrush}"
+                                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}"
                                            Text="Число в зоне — разница процентов попадания в процентных пунктах: «+» — лучше первый игрок, «−» — второй. Штрафных на карте нет: они есть в таблице по зонам ниже." />
                             </StackPanel>
                         </StackPanel>
@@ -169,27 +170,27 @@
 
                                 <TextBlock Text="Показатель" Style="{StaticResource StatLabel}" />
                                 <TextBlock Grid.Column="1" Text="Игрок 1" Style="{StaticResource StatLabel}"
-                                           Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Right" />
+                                           Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right" />
                                 <TextBlock Grid.Column="3" Text="Игрок 2" Style="{StaticResource StatLabel}"
-                                           Foreground="{StaticResource SecondPlayerBrush}" HorizontalAlignment="Right" />
+                                           Foreground="{DynamicResource SecondPlayerBrush}" HorizontalAlignment="Right" />
 
-                                <TextBlock Grid.Row="1" Text="Бросков" Foreground="{StaticResource TextBrush}" />
-                                <TextBlock Grid.Row="2" Text="Процент" Foreground="{StaticResource TextBrush}" />
-                                <TextBlock Grid.Row="3" Text="eFG%" Foreground="{StaticResource TextBrush}"
+                                <TextBlock Grid.Row="1" Text="Бросков" Foreground="{DynamicResource TextBrush}" />
+                                <TextBlock Grid.Row="2" Text="Процент" Foreground="{DynamicResource TextBrush}" />
+                                <TextBlock Grid.Row="3" Text="eFG%" Foreground="{DynamicResource TextBrush}"
                                            ToolTip="Эффективный процент: трёхочковое попадание считается как 1,5 двухочковых" />
-                                <TextBlock Grid.Row="4" Text="Очков" Foreground="{StaticResource TextBrush}" />
-                                <TextBlock Grid.Row="5" Text="Очков за бросок" Foreground="{StaticResource TextBrush}" />
+                                <TextBlock Grid.Row="4" Text="Очков" Foreground="{DynamicResource TextBrush}" />
+                                <TextBlock Grid.Row="5" Text="Очков за бросок" Foreground="{DynamicResource TextBrush}" />
                             </Grid>
 
-                            <Border Height="1" Background="{StaticResource CardBorderBrush}" Margin="0,6,0,12" />
+                            <Border Height="1" Background="{DynamicResource CardBorderBrush}" Margin="0,6,0,12" />
                             <TextBlock x:Name="ZonesCountText" TextWrapping="Wrap" FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextBrush}" Margin="0,0,0,10" />
+                                       Foreground="{DynamicResource TextBrush}" Margin="0,0,0,10" />
                             <TextBlock Text="Самые большие различия" Style="{StaticResource StatLabel}" Margin="0,0,0,6" />
                             <ItemsControl x:Name="BiggestDifferencesList">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,6"
-                                                   Foreground="{StaticResource TextBrush}" />
+                                                   Foreground="{DynamicResource TextBrush}" />
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
@@ -210,9 +211,9 @@
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="Зона" Style="{StaticResource StatLabel}" />
                                 <TextBlock x:Name="ZonesFirstHeader" Grid.Column="1" Style="{StaticResource StatLabel}"
-                                           Foreground="{StaticResource AccentBrush}" />
+                                           Foreground="{DynamicResource AccentBrush}" />
                                 <TextBlock x:Name="ZonesSecondHeader" Grid.Column="3" Style="{StaticResource StatLabel}"
-                                           Foreground="{StaticResource SecondPlayerBrush}" />
+                                           Foreground="{DynamicResource SecondPlayerBrush}" />
                                 <TextBlock Grid.Column="4" Text="Разница" Style="{StaticResource StatLabel}"
                                            HorizontalAlignment="Right" />
                             </Grid>
@@ -228,18 +229,18 @@
                                                 <ColumnDefinition Width="90" />
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="{Binding Zone}" VerticalAlignment="Center"
-                                                       Foreground="{StaticResource TextBrush}" />
+                                                       Foreground="{DynamicResource TextBrush}" />
                                             <StackPanel Grid.Column="1">
                                                 <TextBlock Text="{Binding FirstText}" FontSize="12" Margin="0,0,0,3"
-                                                           Foreground="{StaticResource MutedTextBrush}" />
+                                                           Foreground="{DynamicResource MutedTextBrush}" />
                                                 <ProgressBar Style="{StaticResource PercentBar}"
                                                              Value="{Binding FirstPercent, Mode=OneWay}" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="3">
                                                 <TextBlock Text="{Binding SecondText}" FontSize="12" Margin="0,0,0,3"
-                                                           Foreground="{StaticResource MutedTextBrush}" />
+                                                           Foreground="{DynamicResource MutedTextBrush}" />
                                                 <ProgressBar Style="{StaticResource PercentBar}"
-                                                             Foreground="{StaticResource SecondPlayerBrush}"
+                                                             Foreground="{DynamicResource SecondPlayerBrush}"
                                                              Value="{Binding SecondPercent, Mode=OneWay}" />
                                             </StackPanel>
                                             <TextBlock Grid.Column="4" Text="{Binding DifferenceText}" FontWeight="Bold"

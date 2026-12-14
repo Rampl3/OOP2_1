@@ -6,7 +6,8 @@
         WindowStartupLocation="CenterOwner"
         FontFamily="Segoe UI"
         UseLayoutRounding="True"
-        Background="{StaticResource WindowBackgroundBrush}"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource TextBrush}"
         Closing="Window_Closing">
     <DockPanel>
         <!-- Шапка -->
@@ -47,9 +48,9 @@
                             <DataTemplate>
                                 <StackPanel Margin="0,2">
                                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13"
-                                               TextTrimming="CharacterEllipsis" Foreground="{StaticResource TextBrush}" />
+                                               TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextBrush}" />
                                     <TextBlock Text="{Binding CategoryName}" FontSize="11"
-                                               Foreground="{StaticResource MutedTextBrush}" />
+                                               Foreground="{DynamicResource MutedTextBrush}" />
                                 </StackPanel>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
@@ -88,11 +89,11 @@
                                      Margin="0,0,14,8" Checked="Tool_Checked" />
                     </WrapPanel>
                     <TextBlock x:Name="ToolHintText" TextWrapping="Wrap" FontSize="12"
-                               Foreground="{StaticResource MutedTextBrush}" Margin="0,2,0,10" />
+                               Foreground="{DynamicResource MutedTextBrush}" Margin="0,2,0,10" />
                     <CheckBox x:Name="ShowDefenseCheck" Content="Показывать защиту" IsChecked="True"
                               Checked="ShowDefense_Changed" Unchecked="ShowDefense_Changed" />
 
-                    <Border Height="1" Background="{StaticResource CardBorderBrush}" Margin="0,14,0,12" />
+                    <Border Height="1" Background="{DynamicResource CardBorderBrush}" Margin="0,14,0,12" />
                     <DockPanel Margin="0,0,0,10">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                             <Button x:Name="PrevStepButton" Content="◀" Click="PrevStep_Click"
@@ -115,8 +116,8 @@
                     <Button x:Name="PlayButton" Content="▶  Проиграть" Click="PlayButton_Click"
                             Style="{StaticResource SecondaryButton}" Margin="0,12,0,0" />
 
-                    <Border Height="1" Background="{StaticResource CardBorderBrush}" Margin="0,14,0,10" />
-                    <TextBlock x:Name="StatusText" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}"
+                    <Border Height="1" Background="{DynamicResource CardBorderBrush}" Margin="0,14,0,10" />
+                    <TextBlock x:Name="StatusText" TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}"
                                MinHeight="36" />
                 </StackPanel>
             </Border>
