@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using ShotTracker.Exceptions;
 using ShotTracker.Models;
 using ShotTracker.Services;
@@ -23,6 +24,9 @@ namespace ShotTracker.Views
         /// <summary>Номер показанного шага (с нуля).</summary>
         private int _stepIndex;
 
+        /// <summary>Фишка, которую сейчас тянут мышью (null — никого не тянут).</summary>
+        private PlayerToken? _draggedToken;
+
         /// <summary>
         /// Создаёт окно тактической доски.
         /// </summary>
@@ -31,6 +35,7 @@ namespace ShotTracker.Views
         {
             InitializeComponent();
             _data = data;
+            UpdateToolHint();
             RefreshPlays(null);
         }
 
@@ -102,6 +107,141 @@ namespace ShotTracker.Views
             }
         }
 
+        private void BoardCanvas_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            PointerDown(CourtDrawer.ToCourt(e.GetPosition(BoardCanvas)));
+        }
+
+        private void BoardCanvas_MouseMove(object sender, MouseEventArgs e)
+        {
+            PointerMove(CourtDrawer.ToCourt(e.GetPosition(BoardCanvas)));
+        }
+
+        private void BoardCanvas_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            PointerUp(CourtDrawer.ToCourt(e.GetPosition(BoardCanvas)));
+        }
+
+        private void Tool_Checked(object sender, RoutedEventArgs e)
+        {
+            UpdateToolHint();
+        }
+
+        private void ShowDefense_Changed(object sender, RoutedEventArgs e)
+        {
+            RedrawBoard();
+        }
+
+        /// <summary>
+        /// Нажатие кнопки мыши на площадке (точка уже переведена в метры).
+        /// В режиме «Перемещать» начинает перетаскивание фишки: CaptureMouse() «захватывает» мышь,
+        /// чтобы события MouseMove приходили, даже если курсор быстро ушёл с фишки.
+        /// </summary>
+        private void PointerDown(CourtPoint point)
+        {
+            if (CurrentStep == null)
+            {
+                return;
+            }
+
+            PlayerToken? token = FindTokenAt(point);
+            if (token == null)
+            {
+                return;
+            }
+
+            _draggedToken = token;
+            BoardCanvas.CaptureMouse();
+            RedrawBoard();
+        }
+
+        /// <summary>
+        /// Движение мыши: если тянем фишку — переставляем её (не дальше границ площадки).
+        /// </summary>
+        private void PointerMove(CourtPoint point)
+        {
+            if (_draggedToken == null)
+            {
+                return;
+            }
+
+            PlayerToken token = _draggedToken.Value;
+            CurrentStep.MovePlayer(token.Number, token.Side, ClampToCourt(point));
+            _draggedToken = CurrentStep.FindPlayer(token.Number, token.Side);
+            RedrawBoard();
+        }
+
+        /// <summary>
+        /// Кнопку мыши отпустили: заканчиваем перетаскивание и сохраняем розыгрыш.
+        /// </summary>
+        private void PointerUp(CourtPoint point)
+        {
+            if (_draggedToken == null)
+            {
+                return;
+            }
+
+            PointerMove(point);
+            PlayerToken token = _draggedToken.Value;
+            _draggedToken = null;
+            BoardCanvas.ReleaseMouseCapture();
+            SavePlay();
+            RedrawBoard();
+            StatusText.Text = token.Side == TeamSide.Offense
+                ? $"Игрок #{token.Number} передвинут, его защитник встал между ним и кольцом."
+                : $"Защитник #{token.Number} передвинут.";
+        }
+
+        /// <summary>
+        /// Ищет фишку под курсором. Защитники учитываются, только если защита показана.
+        /// </summary>
+        /// <returns>Ближайшая фишка или null.</returns>
+        private PlayerToken? FindTokenAt(CourtPoint point)
+        {
+            PlayerToken? nearest = null;
+            double nearestDistance = CourtDrawer.TokenRadius + 0.1;
+
+            foreach (PlayerToken token in CurrentStep.Players)
+            {
+                if (token.Side == TeamSide.Defense && ShowDefenseCheck.IsChecked != true)
+                {
+                    continue;
+                }
+
+                double distance = token.Position.DistanceTo(point);
+                if (distance <= nearestDistance)
+                {
+                    nearest = token;
+                    nearestDistance = distance;
+                }
+            }
+
+            return nearest;
+        }
+
+        /// <summary>
+        /// Не даёт вытащить фишку за площадку: точка «прижимается» к ближайшей границе.
+        /// </summary>
+        private static CourtPoint ClampToCourt(CourtPoint point)
+        {
+            double x = Math.Max(0, Math.Min(CourtGeometry.Width, point.X));
+            double y = Math.Max(0, Math.Min(CourtGeometry.Length, point.Y));
+            return new CourtPoint(Math.Round(x, 2), Math.Round(y, 2));
+        }
+
+        /// <summary>
+        /// Показывает подсказку к выбранному инструменту.
+        /// </summary>
+        private void UpdateToolHint()
+        {
+            if (ToolHintText == null)
+            {
+                return;
+            }
+
+            ToolHintText.Text = "Тяните фишку мышью, чтобы поставить игрока на новое место.";
+        }
+
         private void PlaysList_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             _play = SelectedPlay;
@@ -153,6 +293,35 @@ namespace ShotTracker.Views
         private void RedrawBoard()
         {
             CourtDrawer.DrawCourt(BoardCanvas);
+
+            PlayStep step = CurrentStep;
+            if (step == null)
+            {
+                return;
+            }
+
+            if (ShowDefenseCheck.IsChecked == true)
+            {
+                foreach (PlayerToken token in step.Players.Where(token => token.Side == TeamSide.Defense))
+                {
+                    CourtDrawer.DrawToken(BoardCanvas, token, false, IsDragged(token));
+                }
+            }
+
+            foreach (PlayerToken token in step.Players.Where(token => token.Side == TeamSide.Offense))
+            {
+                CourtDrawer.DrawToken(BoardCanvas, token, token.Number == step.BallHolder, IsDragged(token));
+            }
+        }
+
+        /// <summary>
+        /// Эту ли фишку сейчас тянут мышью.
+        /// </summary>
+        private bool IsDragged(PlayerToken token)
+        {
+            return _draggedToken != null
+                && _draggedToken.Value.Number == token.Number
+                && _draggedToken.Value.Side == token.Side;
         }
 
         /// <summary>

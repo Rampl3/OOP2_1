@@ -29,6 +29,15 @@ namespace ShotTracker.Views
         private static readonly Brush LineBrush = Brushes.White;
         private static readonly Brush MadeBrush = new SolidColorBrush(Color.FromRgb(0x2B, 0x8A, 0x3E));
         private static readonly Brush MissBrush = new SolidColorBrush(Color.FromRgb(0xC9, 0x2A, 0x2A));
+        private static readonly Brush AccentBrush = new SolidColorBrush(Color.FromRgb(0xFF, 0x7A, 0x1A));
+        private static readonly Brush DefenseBrush = new SolidColorBrush(Color.FromRgb(0x18, 0x20, 0x2B));
+        private static readonly Brush BallBrush = new SolidColorBrush(Color.FromRgb(0xC2, 0x41, 0x0C));
+
+        /// <summary>Радиус фишки игрока на тактической доске, в метрах.</summary>
+        public const double TokenRadius = 0.4;
+
+        /// <summary>Диаметр мяча на тактической доске, в метрах.</summary>
+        public const double BallDiameter = 0.3;
 
         /// <summary>
         /// Карта зон: для каждого пикселя площадки — его зона.
@@ -334,6 +343,107 @@ namespace ShotTracker.Views
                     Stroke = MissBrush, StrokeThickness = 3
                 });
             }
+        }
+
+        /// <summary>
+        /// Рисует фишку игрока на тактической доске.
+        /// Нападение — оранжевый кружок с белым номером, защита — тёмный крестик с маленьким номером.
+        /// </summary>
+        /// <param name="canvas">Холст с площадкой.</param>
+        /// <param name="token">Фишка.</param>
+        /// <param name="hasBall">Нарисовать ли рядом мяч.</param>
+        /// <param name="isHighlighted">Выделить ли фишку (её сейчас тянут мышью).</param>
+        public static void DrawToken(Canvas canvas, PlayerToken token, bool hasBall, bool isHighlighted)
+        {
+            Point center = ToCanvas(token.Position);
+            double size = 2 * TokenRadius * Scale;
+
+            if (token.Side == TeamSide.Offense)
+            {
+                var circle = new Ellipse
+                {
+                    Width = size,
+                    Height = size,
+                    Fill = AccentBrush,
+                    Stroke = isHighlighted ? Brushes.Yellow : Brushes.White,
+                    StrokeThickness = isHighlighted ? 3 : 2
+                };
+                Canvas.SetLeft(circle, center.X - size / 2);
+                Canvas.SetTop(circle, center.Y - size / 2);
+                canvas.Children.Add(circle);
+
+                AddCenteredText(canvas, token.Number.ToString(), center, 14, Brushes.White);
+            }
+            else
+            {
+                double half = size * 0.35;
+                Brush stroke = isHighlighted ? Brushes.Yellow : DefenseBrush;
+                canvas.Children.Add(new Line
+                {
+                    X1 = center.X - half, Y1 = center.Y - half,
+                    X2 = center.X + half, Y2 = center.Y + half,
+                    Stroke = stroke, StrokeThickness = 4,
+                    StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round
+                });
+                canvas.Children.Add(new Line
+                {
+                    X1 = center.X - half, Y1 = center.Y + half,
+                    X2 = center.X + half, Y2 = center.Y - half,
+                    Stroke = stroke, StrokeThickness = 4,
+                    StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round
+                });
+
+                AddCenteredText(canvas, token.Number.ToString(), new Point(center.X + half + 5, center.Y + half), 10, DefenseBrush);
+            }
+
+            if (hasBall)
+            {
+                DrawBall(canvas, token.Position);
+            }
+        }
+
+        /// <summary>
+        /// Рисует мяч у игрока: маленький кружок сверху справа от фишки.
+        /// Отдельный метод нужен для анимации, где мяч летит отдельно от игроков.
+        /// </summary>
+        /// <param name="canvas">Холст.</param>
+        /// <param name="playerPosition">Центр фишки игрока с мячом.</param>
+        public static void DrawBall(Canvas canvas, CourtPoint playerPosition)
+        {
+            Point center = ToCanvas(playerPosition);
+            double size = BallDiameter * Scale;
+            double offset = TokenRadius * Scale * 0.85;
+
+            var ball = new Ellipse
+            {
+                Width = size,
+                Height = size,
+                Fill = BallBrush,
+                Stroke = DefenseBrush,
+                StrokeThickness = 1.5
+            };
+            Canvas.SetLeft(ball, center.X + offset - size / 2);
+            Canvas.SetTop(ball, center.Y - offset - size / 2);
+            canvas.Children.Add(ball);
+        }
+
+        /// <summary>
+        /// Добавляет текст так, чтобы его центр был в заданной точке.
+        /// </summary>
+        private static void AddCenteredText(Canvas canvas, string text, Point center, double fontSize, Brush foreground)
+        {
+            var label = new TextBlock
+            {
+                Text = text,
+                FontSize = fontSize,
+                FontWeight = FontWeights.Bold,
+                Foreground = foreground,
+                IsHitTestVisible = false
+            };
+            label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            Canvas.SetLeft(label, center.X - label.DesiredSize.Width / 2);
+            Canvas.SetTop(label, center.Y - label.DesiredSize.Height / 2);
+            canvas.Children.Add(label);
         }
 
         /// <summary>
