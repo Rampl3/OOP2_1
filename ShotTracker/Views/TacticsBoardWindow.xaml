@@ -6,7 +6,8 @@
         WindowStartupLocation="CenterOwner"
         FontFamily="Segoe UI"
         UseLayoutRounding="True"
-        Background="{StaticResource WindowBackgroundBrush}">
+        Background="{StaticResource WindowBackgroundBrush}"
+        Closing="Window_Closing">
     <DockPanel>
         <!-- Шапка -->
         <Border DockPanel.Dock="Top" Style="{StaticResource HeaderBar}">
@@ -90,6 +91,27 @@
                                Foreground="{StaticResource MutedTextBrush}" Margin="0,2,0,10" />
                     <CheckBox x:Name="ShowDefenseCheck" Content="Показывать защиту" IsChecked="True"
                               Checked="ShowDefense_Changed" Unchecked="ShowDefense_Changed" />
+
+                    <Border Height="1" Background="{StaticResource CardBorderBrush}" Margin="0,14,0,12" />
+                    <DockPanel Margin="0,0,0,10">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button x:Name="PrevStepButton" Content="◀" Click="PrevStep_Click"
+                                    Style="{StaticResource GhostButton}" Padding="12,5" Margin="0,0,6,0" />
+                            <Button x:Name="NextStepButton" Content="▶" Click="NextStep_Click"
+                                    Style="{StaticResource GhostButton}" Padding="12,5" Margin="0" />
+                        </StackPanel>
+                        <TextBlock x:Name="StepText" Style="{StaticResource CardTitle}" Margin="0"
+                                   VerticalAlignment="Center" />
+                    </DockPanel>
+                    <UniformGrid x:Name="StepButtonsPanel" Columns="2">
+                        <Button Content="+ Следующий шаг" Click="AddStep_Click" Margin="0,0,4,8" Padding="8,7" />
+                        <Button Content="Удалить шаг" Click="DeleteStep_Click" Style="{StaticResource GhostButton}"
+                                Margin="4,0,0,8" Padding="8,7" />
+                    </UniformGrid>
+                    <TextBlock Text="Заметка к шагу" Style="{StaticResource FieldLabel}" />
+                    <TextBox x:Name="NoteBox" Height="52" TextWrapping="Wrap" AcceptsReturn="True"
+                             VerticalScrollBarVisibility="Auto" Margin="0"
+                             TextChanged="NoteBox_TextChanged" LostFocus="NoteBox_LostFocus" />
 
                     <Border Height="1" Background="{StaticResource CardBorderBrush}" Margin="0,14,0,10" />
                     <TextBlock x:Name="StatusText" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}"

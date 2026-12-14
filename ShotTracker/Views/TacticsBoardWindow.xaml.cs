@@ -38,6 +38,9 @@ namespace ShotTracker.Views
         /// <summary>Как близко к стрелке нужно кликнуть, чтобы её удалить, в метрах.</summary>
         private const double DeleteDistance = 0.4;
 
+        /// <summary>Окно само заполняет поле заметки — в этот момент не нужно записывать её в шаг.</summary>
+        private bool _isShowingNote;
+
         /// <summary>
         /// Создаёт окно тактической доски.
         /// </summary>
@@ -418,6 +421,84 @@ namespace ShotTracker.Views
             }
         }
 
+        private void PrevStep_Click(object sender, RoutedEventArgs e)
+        {
+            if (_play != null && _stepIndex > 0)
+            {
+                _stepIndex--;
+                ShowStep();
+            }
+        }
+
+        private void NextStep_Click(object sender, RoutedEventArgs e)
+        {
+            if (_play != null && _stepIndex < _play.Steps.Count - 1)
+            {
+                _stepIndex++;
+                ShowStep();
+            }
+        }
+
+        /// <summary>
+        /// «+ Следующий шаг»: шаг создаётся из текущего методом CreateNextStep —
+        /// игроки встают в концы своих стрелок, мяч переходит по передаче.
+        /// </summary>
+        private void AddStep_Click(object sender, RoutedEventArgs e)
+        {
+            if (_play == null)
+            {
+                return;
+            }
+
+            PlayStep next = CurrentStep.CreateNextStep();
+            _play.InsertStep(_stepIndex + 1, next);
+            _stepIndex++;
+            SavePlay();
+            ShowStep();
+            StatusText.Text = $"Создан шаг {_stepIndex + 1}: игроки встали в концы стрелок, мяч у #{next.BallHolder}.";
+        }
+
+        private void DeleteStep_Click(object sender, RoutedEventArgs e)
+        {
+            if (_play == null)
+            {
+                return;
+            }
+
+            try
+            {
+                _play.RemoveStepAt(_stepIndex);
+            }
+            catch (InvalidOperationException ex)
+            {
+                StatusText.Text = ex.Message;
+                return;
+            }
+
+            _stepIndex = Math.Min(_stepIndex, _play.Steps.Count - 1);
+            SavePlay();
+            ShowStep();
+            StatusText.Text = "Шаг удалён.";
+        }
+
+        private void NoteBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (!_isShowingNote && CurrentStep != null)
+            {
+                CurrentStep.Note = NoteBox.Text;
+            }
+        }
+
+        private void NoteBox_LostFocus(object sender, RoutedEventArgs e)
+        {
+            SavePlay();
+        }
+
+        private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            SavePlay();
+        }
+
         private void PlaysList_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             _play = SelectedPlay;
@@ -460,6 +541,36 @@ namespace ShotTracker.Views
                     : $"{_play.Name}  ·  {_play.CategoryName}  ·  {_play.Description}";
             }
 
+            ShowStep();
+        }
+
+        /// <summary>
+        /// Показывает текущий шаг: номер, кнопки навигации, заметку и площадку.
+        /// </summary>
+        private void ShowStep()
+        {
+            _isShowingNote = true;
+
+            if (_play == null)
+            {
+                StepText.Text = "Шаг —";
+                NoteBox.Text = string.Empty;
+                PrevStepButton.IsEnabled = false;
+                NextStepButton.IsEnabled = false;
+                StepButtonsPanel.IsEnabled = false;
+                NoteBox.IsEnabled = false;
+            }
+            else
+            {
+                StepText.Text = $"Шаг {_stepIndex + 1} из {_play.Steps.Count}";
+                NoteBox.Text = CurrentStep.Note;
+                PrevStepButton.IsEnabled = _stepIndex > 0;
+                NextStepButton.IsEnabled = _stepIndex < _play.Steps.Count - 1;
+                StepButtonsPanel.IsEnabled = true;
+                NoteBox.IsEnabled = true;
+            }
+
+            _isShowingNote = false;
             RedrawBoard();
         }
 
